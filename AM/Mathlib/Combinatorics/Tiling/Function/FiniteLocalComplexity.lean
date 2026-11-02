@@ -99,6 +99,35 @@ lemma finiteLocalComplexity_iff {H : Subgroup G} {t : TileSet ps ιₜ} :
         (x, (t.patch x).card)) '' (Set.range Singleton.singleton)).Finite :=
   Iff.rfl
 
+/-- The definition of `FiniteLocalComplexity` in term of finiteness for pairs involving a point
+rather than a singleton set of that point. -/
+lemma finiteLocalComplexity_iff' {H : Subgroup G} {t : TileSet ps ιₜ} :
+    t.FiniteLocalComplexity H ↔
+      (Set.range (fun x ↦ Quotient.mk (MulAction.orbitRel H (X × TileSetCard ps))
+        (x, (t.patch {x}).card))).Finite := by
+  rw [finiteLocalComplexity_iff]
+  refine (Set.BijOn.finite_iff_finite (f := ?_) ⟨?_, ?_, ?_⟩).symm
+  · refine fun q ↦ q.liftOn' (fun x ↦ ⟦({x.1}, x.2)⟧) fun y₁ y₂ h ↦ ?_
+    rw [Quotient.eq'']
+    obtain ⟨g, h⟩ := h
+    refine ⟨g, ?_⟩
+    rw [Prod.ext_iff] at h
+    simp only [Prod.smul_fst, Prod.smul_snd] at h
+    simpa using h
+  · simp
+  · intro q₁ hq₁ q₂ hq₂ h
+    obtain ⟨x₁, rfl⟩ := hq₁
+    obtain ⟨x₂, rfl⟩ := hq₂
+    simp only [Quotient.liftOn'_mk'', Quotient.eq''] at h
+    obtain ⟨g, h⟩ := h
+    rw [Quotient.eq'']
+    refine ⟨g, ?_⟩
+    simpa using h
+  · intro q hq
+    simp only [Set.mem_image, Set.mem_range, exists_exists_eq_and] at hq
+    obtain ⟨x, rfl⟩ := hq
+    simp
+
 end TileSet
 
 end DiscreteTiling
