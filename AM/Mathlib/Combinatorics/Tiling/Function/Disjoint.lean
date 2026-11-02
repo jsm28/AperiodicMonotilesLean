@@ -147,7 +147,7 @@ def FiniteIntersections : TileSetFunction ps Prop ⊤ :=
      refine forall_congr ?_
      simp only [eq_iff_iff]
      intro x
-     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f))
+     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f)) using 2
      exact Equiv.setOfPred_apply_symm_eq_image_setOfPred f fun i ↦ x ∈ t i,
    by
      intro ιₜ g t _
@@ -190,7 +190,7 @@ def FiniteIntersectionsOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
      refine forall₂_congr (fun x _ ↦ ?_)
-     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f))
+     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f)) using 2
      exact Equiv.setOfPred_apply_symm_eq_image_setOfPred f fun i ↦ x ∈ t i,
    by
      intro ιₜ g s t _
@@ -290,7 +290,7 @@ lemma FiniteDistinctIntersections.reindex_of_surjective {t : TileSet ps ιₜ} {
 lemma FiniteIntersections.finiteDistinctIntersections {t : TileSet ps ιₜ}
     (h : t.FiniteIntersections) : t.FiniteDistinctIntersections := by
   intro x
-  convert Set.Finite.image t (h x)
+  convert Set.Finite.image t (h x) using 1
   ext pt
   simp only [Set.mem_ofPred_eq, Set.mem_image, TileSet.mem_def]
   refine ⟨fun ⟨⟨i, hi⟩, hx⟩ ↦ ?_, fun ⟨i, ⟨hx, hi⟩⟩ ↦ ?_⟩
@@ -346,7 +346,7 @@ lemma FiniteDistinctIntersectionsOn.reindex_of_surjective {s : Set X} {t : TileS
 lemma FiniteIntersectionsOn.finiteDistinctIntersectionsOn {s : Set X} {t : TileSet ps ιₜ}
     (h : t.FiniteIntersectionsOn s) : t.FiniteDistinctIntersectionsOn s := by
   intro x hx
-  convert Set.Finite.image t (h x hx)
+  convert Set.Finite.image t (h x hx) using 1
   ext pt
   simp only [Set.mem_ofPred_eq, Set.mem_image, TileSet.mem_def]
   refine ⟨fun ⟨⟨i, hi⟩, hx⟩ ↦ ?_, fun ⟨i, ⟨hx, hi⟩⟩ ↦ ?_⟩
