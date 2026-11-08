@@ -36,7 +36,7 @@ namespace DiscreteTiling
 open Function
 open scoped Pointwise
 
-variable {G X Y ιₚ : Type*} [Group G] [MulAction G X] [MulAction G Y]
+variable {G X Y Z ιₚ : Type*} [Group G] [MulAction G X] [MulAction G Y] [MulAction G Z]
 
 universe u
 variable {ps : Protoset G X ιₚ} {ιᵤ ιᵤ' : Type u} {ιₜ ιₜ' Eᵤ α β γ : Type*}
@@ -273,9 +273,10 @@ protected def comp₂ (f : VarTileSetFunction Y ps α H) (f' : VarTileSetFunctio
   rfl
 
 /-- Converting a `VarTileSetFunction Y ps α H` to one using a subgroup of `H`. -/
-protected def ofLE (f : VarTileSetFunction Y ps α H) {H' : Subgroup G} (h : H' ≤ H) :
-    VarTileSetFunction Y ps α H' :=
-  ⟨f.toFun, by simp, fun _ _ hg ↦ by simp [IsConcreteLE.le_iff.1 h hg]⟩
+protected def ofLE {H' : Subgroup G} (h : H' ≤ H) :
+   VarTileSetFunction Y ps α H ↪ VarTileSetFunction Y ps α H' where
+  toFun f := ⟨f.toFun, by simp, fun _ _ hg ↦ by simp [IsConcreteLE.le_iff.1 h hg]⟩
+  inj' f f' h := by simpa using h
 
 @[simp] lemma ofLE_apply (f : VarTileSetFunction Y ps α H) {H' : Subgroup G} (h : H' ≤ H)
     (y : Y) (t : TileSet ps ιₜ) : f.ofLE h y t = f y t :=
@@ -322,6 +323,70 @@ lemma toTileSetFunction_comp₂ (f : VarTileSetFunction Y ps α H) (f' : VarTile
     (fabg : α → β → γ) (y : Y) : (f.comp₂ f' fabg).toTileSetFunction y =
       (f.toTileSetFunction y).comp₂ (f'.toTileSetFunction y) fabg :=
   rfl
+
+/-- Converting a `VarTileSetFunction Y ps Prop H` to a `TileSetFunction` for whether the given
+`VarTileSetFunction` is true for all `y ∈ s`. -/
+protected def «forall» (f : VarTileSetFunction Y ps Prop H) (s : Set Y) :
+    TileSetFunction ps Prop (H ⊓ MulAction.stabilizer G s) :=
+  ⟨fun t ↦ ∀ y ∈ s, f y t,
+   by simp,
+   fun {ιₜ} {g} t hg ↦ by
+     rw [eq_iff_iff]
+     refine ⟨fun h y hy ↦ ?_, fun h y hy ↦ ?_⟩
+     · replace h := h (g • y) ?_
+       · rwa [smul_iff (Subgroup.mem_inf.1 hg).1] at h
+       · rw [Subgroup.mem_inf, MulAction.mem_stabilizer_iff] at hg
+         rw [← hg.2]
+         exact Set.smul_mem_smul_set hy
+     · replace h := h (g⁻¹ • y) ?_
+       · rwa [← one_smul G y, ← mul_inv_cancel g, mul_smul, smul_iff (Subgroup.mem_inf.1 hg).1]
+       · rw [← Subgroup.inv_mem_iff, Subgroup.mem_inf, MulAction.mem_stabilizer_iff] at hg
+         rw [← hg.2]
+         exact Set.smul_mem_smul_set hy⟩
+
+@[simp] lemma forall_apply {f : VarTileSetFunction Y ps Prop H} {s : Set Y} {t : TileSet ps ιₜ} :
+    f.forall s t ↔ ∀ y ∈ s, f y t :=
+  Iff.rfl
+
+lemma forall_ofLE (f : VarTileSetFunction Y ps Prop H) (s : Set Y) {H' : Subgroup G} (h : H' ≤ H) :
+    (f.ofLE h).forall s = (f.forall s).ofLE (inf_le_inf_right _ h) :=
+  rfl
+
+lemma forall_comp₂_and (f f' : VarTileSetFunction Y ps Prop H) (s : Set Y) :
+    (f.comp₂ f' (· ∧ ·)).forall s = (f.forall s).comp₂ (f'.forall s) (· ∧ ·) := by
+  ext
+  simp [forall_and]
+
+/-- Converting a `VarTileSetFunction (Y × Z) ps Prop H` to a `VarTileSetFunction Z ps Prop H` for
+whether the given `VarTileSetFunction` is true for all `y ∈ s`. -/
+def forallVar (f : VarTileSetFunction (Y × Z) ps Prop H) (s : Set Y) :
+    VarTileSetFunction Z ps Prop (H ⊓ MulAction.stabilizer G s) :=
+  ⟨fun z t ↦ ∀ y ∈ s, f (y, z) t,
+   by simp,
+   fun {ιₜ} {g} z t hg ↦ by
+     rw [eq_iff_iff]
+     refine ⟨fun h y hy ↦ ?_, fun h y hy ↦ ?_⟩
+     · replace h := h (g • y) ?_
+       · rwa [← Prod.smul_mk, smul_iff (Subgroup.mem_inf.1 hg).1] at h
+       · rw [Subgroup.mem_inf, MulAction.mem_stabilizer_iff] at hg
+         rw [← hg.2]
+         exact Set.smul_mem_smul_set hy
+     · replace h := h (g⁻¹ • y) ?_
+       · rwa [← one_smul G y, ← mul_inv_cancel g, mul_smul, ← Prod.smul_mk,
+           smul_iff (Subgroup.mem_inf.1 hg).1]
+       · rw [← Subgroup.inv_mem_iff, Subgroup.mem_inf, MulAction.mem_stabilizer_iff] at hg
+         rw [← hg.2]
+         exact Set.smul_mem_smul_set hy⟩
+
+@[simp] lemma forallVar_apply {f : VarTileSetFunction (Y × Z) ps Prop H} {s : Set Y} {z : Z}
+    {t : TileSet ps ιₜ} :
+    f.forallVar s z t ↔ ∀ y ∈ s, f (y, z) t :=
+  Iff.rfl
+
+lemma forallVar_comp₂_and (f f' : VarTileSetFunction (Y × Z) ps Prop H) (s : Set Y) :
+    (f.comp₂ f' (· ∧ ·)).forallVar s = (f.forallVar s).comp₂ (f'.forallVar s) (· ∧ ·) := by
+  ext
+  simp [forall_and]
 
 end VarTileSetFunction
 
