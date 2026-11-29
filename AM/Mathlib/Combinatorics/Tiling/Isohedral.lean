@@ -125,13 +125,13 @@ def smulOrbitEquiv (g : G) (t : TileSet ps ιₜ) :
       simpa [mul_smul] using haa)
   left_inv := by
     intro x
-    induction x using Quotient.inductionOn'
+    induction x using Quotient.inductionOn
     simp only [Quotient.liftOn'_mk'']
     convert rfl
     simp
   right_inv := by
     intro x
-    induction x using Quotient.inductionOn'
+    induction x using Quotient.inductionOn
     simp only [Quotient.liftOn'_mk'']
     convert rfl
     simp
@@ -270,7 +270,7 @@ lemma surjective_quotientPlacedTileOfquotientTilePoint {t : TileSet ps ιₜ}
     (h : ∀ i, (t i : Set X).Nonempty) :
     Surjective t.quotientPlacedTileOfquotientTilePoint := by
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h pt =>
     rcases pt with ⟨pt, i, rfl⟩
     obtain ⟨x, hx⟩ := h i
@@ -279,7 +279,7 @@ lemma surjective_quotientPlacedTileOfquotientTilePoint {t : TileSet ps ιₜ}
 lemma surjective_quotientPointOfquotientTilePoint {t : TileSet ps ιₜ} (h : t.UnionEqUniv) :
     Surjective t.quotientPointOfquotientTilePoint := by
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h p =>
     obtain ⟨pt, hpt, hp⟩ := UnionEqUniv.exists_mem_mem h p
     exact ⟨⟦⟨(⟨pt, hpt⟩, p), hp⟩⟧, rfl⟩
@@ -289,7 +289,7 @@ lemma preimage_quotientPlacedTileOfquotientTilePoint_eq_range {t : TileSet ps ι
       Set.range (fun x : {x // x ∈ (pt : PlacedTile ps)} ↦ ⟦⟨(pt, x), x.property⟩⟧) := by
   refine Set.Subset.antisymm (fun x h ↦ ?_) (Set.range_subset_iff.2 fun x ↦ (Set.mem_singleton _))
   rw [Set.mem_preimage] at h
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h pt' =>
     rcases pt' with ⟨⟨pt', x⟩, hx⟩
     simp only [quotientPlacedTileOfquotientTilePoint_apply_mk, Set.mem_singleton_iff] at h
@@ -309,7 +309,7 @@ lemma preimage_quotientPointOfquotientTilePoint_eq_range {t : TileSet ps ιₜ} 
         ⟦⟨(⟨pt, pt.property.1⟩, x), pt.property.2⟩⟧) := by
   refine Set.Subset.antisymm (fun y h ↦ ?_) (Set.range_subset_iff.2 fun y ↦ (Set.mem_singleton _))
   rw [Set.mem_preimage] at h
-  induction y using Quotient.inductionOn' with
+  induction y using Quotient.inductionOn with
   | h pt' =>
     rcases pt' with ⟨⟨pt', y⟩, hy⟩
     simp only [quotientPointOfquotientTilePoint_apply_mk, Set.mem_singleton_iff] at h
@@ -347,9 +347,8 @@ lemma finite_quotient_tilePoint_of_isohedralNumber_lt_aleph0 {t : TileSet ps ι�
     ← Set.biUnion_preimage_singleton]
   rw [isohedralNumber_lt_aleph0_iff] at h
   refine Finite.Set.finite_biUnion _ _ fun pt _ ↦ ?_
-  induction pt using Quotient.inductionOn' with
+  induction pt using Quotient.inductionOn with
   | h pt =>
-    rw [@Quotient.mk''_eq_mk]
     refine finite_preimage_quotientPlacedTileOfquotientTilePoint ?_
     rcases pt with ⟨pt, i, rfl⟩
     exact hf i

@@ -161,7 +161,7 @@ protected def comp₂ (f : TileSetFunction ps α H) (f' : TileSetFunction ps β 
 /-- Converting a `TileSetFunction ps α H` to one using a subgroup of `H`. -/
 protected def ofLE {H' : Subgroup G} (h : H' ≤ H) :
     TileSetFunction ps α H ↪ TileSetFunction ps α H' where
-  toFun f := ⟨f.toFun, by simp, fun _ hg ↦ by simp [IsConcreteLE.le_iff.1 h hg]⟩
+  toFun f := ⟨f.toFun, by simp, fun _ hg ↦ by simp [IsMemLE.le_iff_mem_imp_mem.1 h hg]⟩
   inj' f f' h := by simpa using h
 
 @[simp] lemma ofLE_apply (f : TileSetFunction ps α H) {H' : Subgroup G} (h : H' ≤ H)
@@ -275,7 +275,7 @@ protected def comp₂ (f : VarTileSetFunction Y ps α H) (f' : VarTileSetFunctio
 /-- Converting a `VarTileSetFunction Y ps α H` to one using a subgroup of `H`. -/
 protected def ofLE {H' : Subgroup G} (h : H' ≤ H) :
    VarTileSetFunction Y ps α H ↪ VarTileSetFunction Y ps α H' where
-  toFun f := ⟨f.toFun, by simp, fun _ _ hg ↦ by simp [IsConcreteLE.le_iff.1 h hg]⟩
+  toFun f := ⟨f.toFun, by simp, fun _ _ hg ↦ by simp [IsMemLE.le_iff_mem_imp_mem.1 h hg]⟩
   inj' f f' h := by simpa using h
 
 @[simp] lemma ofLE_apply (f : VarTileSetFunction Y ps α H) {H' : Subgroup G} (h : H' ≤ H)

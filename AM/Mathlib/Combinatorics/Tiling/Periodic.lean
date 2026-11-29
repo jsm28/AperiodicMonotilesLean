@@ -154,9 +154,8 @@ lemma StronglyPeriodic.finite_quotient_tilePoint {t : TileSet ps ιₜ} (h : t.S
     ← Set.biUnion_preimage_singleton]
   rw [stronglyPeriodic_iff] at h
   refine Finite.Set.finite_biUnion _ _ fun x _ ↦ ?_
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h x =>
-    rw [@Quotient.mk''_eq_mk]
     exact finite_preimage_quotientPointOfquotientTilePoint x
       (FiniteDistinctIntersections.finiteDistinctIntersectionsOn {x} hf)
 
