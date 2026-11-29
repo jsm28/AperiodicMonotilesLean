@@ -60,9 +60,9 @@ lemma IsTilingOf.unionEq {t : TileSet ps ιₜ} {s : Set X} (h : t.IsTilingOf s)
   And.right h
 
 lemma isTilingOf_iff_of_injective {t : TileSet ps ιₜ} {s : Set X} (h : Injective t) :
-    t.IsTilingOf s ↔ ((t : Set (PlacedTile ps)).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
+    t.IsTilingOf s ↔ ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
       (⋃ pt ∈ t, (pt : Set X)) = s := by
-  rw [isTilingOf_iff, ← TileSet.disjoint_iff, ← coeSet_disjoint_iff_disjoint_of_injective h,
+  rw [isTilingOf_iff, ← TileSet.disjoint_iff, ← range_disjoint_iff_disjoint_of_injective h,
     union_of_mem_eq_iUnion]
 
 lemma isTilingOf_smul_set_iff {s : Set X} {t : TileSet ps ιₜ} {g : G} :
@@ -91,9 +91,9 @@ lemma isTiling_iff' {t : TileSet ps ιₜ} : t.IsTiling ↔ t.Disjoint ∧ t.Uni
   Iff.rfl
 
 lemma isTiling_iff_of_injective {t : TileSet ps ιₜ} (h : Injective t) :
-    t.IsTiling ↔ ((t : Set (PlacedTile ps)).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
+    t.IsTiling ↔ ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
       (⋃ pt ∈ t, (pt : Set X)) = Set.univ := by
-  rw [isTiling_iff, ← TileSet.disjoint_iff, ← coeSet_disjoint_iff_disjoint_of_injective h,
+  rw [isTiling_iff, ← TileSet.disjoint_iff, ← range_disjoint_iff_disjoint_of_injective h,
     union_of_mem_eq_iUnion]
 
 lemma IsTiling.disjoint {t : TileSet ps ιₜ} (h : t.IsTiling) : t.Disjoint :=

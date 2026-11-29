@@ -115,16 +115,16 @@ lemma smul_iff {f : TileSetFunction ps Prop H} {g : G} {t : TileSet ps ιₜ} (h
     f (g • t) ↔ f t :=
   by simp [hg]
 
-lemma eq_of_coeSet_eq_of_injective (f : TileSetFunction ps α H) {t₁ : TileSet ps ιᵤ}
-    {t₂ : TileSet ps ιᵤ'} (h : (t₁ : Set (PlacedTile ps)) = t₂) (h₁ : Injective t₁)
+lemma eq_of_range_eq_of_injective (f : TileSetFunction ps α H) {t₁ : TileSet ps ιᵤ}
+    {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
     (h₂ : Injective t₂) : f t₁ = f t₂ := by
-  rw [← TileSet.reindex_equivOfCoeSetEqOfInjective h h₁ h₂]
+  rw [← TileSet.reindex_equivOfRangeEqOfInjective h h₁ h₂]
   exact (reindex_eq _ _ _).symm
 
-lemma iff_of_coeSet_eq_of_injective (f : TileSetFunction ps Prop H) {t₁ : TileSet ps ιᵤ}
-    {t₂ : TileSet ps ιᵤ'} (h : (t₁ : Set (PlacedTile ps)) = t₂) (h₁ : Injective t₁)
+lemma iff_of_range_eq_of_injective (f : TileSetFunction ps Prop H) {t₁ : TileSet ps ιᵤ}
+    {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
     (h₂ : Injective t₂) : f t₁ ↔ f t₂ := by
-  simpa using f.eq_of_coeSet_eq_of_injective h h₁ h₂
+  simpa using f.eq_of_range_eq_of_injective h h₁ h₂
 
 variable (ps H) in
 /-- The constant `TileSetFunction`. -/
@@ -225,16 +225,16 @@ lemma smul_iff {f : VarTileSetFunction Y ps Prop H} {g : G} {y : Y} {t : TileSet
     (hg : g ∈ H) : f (g • y) (g • t) ↔ f y t :=
   by simp [hg]
 
-lemma eq_of_coeSet_eq_of_injective (f : VarTileSetFunction Y ps α H) (y : Y) {t₁ : TileSet ps ιᵤ}
-    {t₂ : TileSet ps ιᵤ'} (h : (t₁ : Set (PlacedTile ps)) = t₂) (h₁ : Injective t₁)
+lemma eq_of_range_eq_of_injective (f : VarTileSetFunction Y ps α H) (y : Y) {t₁ : TileSet ps ιᵤ}
+    {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
     (h₂ : Injective t₂) : f y t₁ = f y t₂ := by
-  rw [← TileSet.reindex_equivOfCoeSetEqOfInjective h h₁ h₂]
+  rw [← TileSet.reindex_equivOfRangeEqOfInjective h h₁ h₂]
   exact (reindex_eq _ _ _ _).symm
 
-lemma iff_of_coeSet_eq_of_injective (f : VarTileSetFunction Y ps Prop H) {y : Y}
-    {t₁ : TileSet ps ιᵤ} {t₂ : TileSet ps ιᵤ'} (h : (t₁ : Set (PlacedTile ps)) = t₂)
+lemma iff_of_range_eq_of_injective (f : VarTileSetFunction Y ps Prop H) {y : Y}
+    {t₁ : TileSet ps ιᵤ} {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂)
     (h₁ : Injective t₁) (h₂ : Injective t₂) : f y t₁ ↔ f y t₂ := by
-  simpa using f.eq_of_coeSet_eq_of_injective y h h₁ h₂
+  simpa using f.eq_of_range_eq_of_injective y h h₁ h₂
 
 variable (Y ps H) in
 /-- The constant `VarTileSetFunction`. -/

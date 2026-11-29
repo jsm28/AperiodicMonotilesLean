@@ -70,16 +70,17 @@ lemma reindex_subtypeEquivRight (t : TileSet ps ιₜ) {p q : ιₜ → Prop} (h
     (t.subtype p).reindex (Equiv.subtypeEquivRight h) = t.subtype q :=
   rfl
 
-lemma coeSet_subtype (t : TileSet ps ιₜ) (p : ιₜ → Prop) : t.subtype p = t '' {i | p i} := by
-  rw [TileSet.subtype, coeSet_reindex_eq_range_comp, Set.range_comp, Subtype.range_coe_subtype]
+lemma range_subtype (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
+    Set.range (t.subtype p) = t '' {i | p i} := by
+  rw [TileSet.subtype, coe_reindex, Set.range_comp, Subtype.range_coe_subtype]
 
-lemma coeSet_subtype_subset (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
-    (t.subtype p : Set (PlacedTile ps)) ⊆ t :=
-  t.coeSet_reindex_subset _
+lemma range_subtype_subset (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
+    (Set.range (t.subtype p)) ⊆ Set.range t :=
+  t.range_reindex_subset _
 
 lemma mem_subtype_iff {t : TileSet ps ιₜ} {p : ιₜ → Prop} {pt : PlacedTile ps} :
     pt ∈ t.subtype p ↔ ∃ i, p i ∧ t i = pt := by
-  rw [← mem_coeSet, coeSet_subtype]
+  rw [← exists_iff_mem, ← Set.mem_range, range_subtype]
   simp
 
 lemma mem_of_mem_subtype {t : TileSet ps ιₜ} {p : ιₜ → Prop} {pt : PlacedTile ps}
@@ -170,13 +171,12 @@ lemma patch_reindex_subtypeEquivRight (t : TileSet ps ιₜ) {s₁ s₂ : Set X}
   rw [← patch_reindex_subtypeEquiv]
   exact card_reindex_of_equivLike _ _
 
-lemma coeSet_patch (t : TileSet ps ιₜ) (s : Set X) :
-    t.patch s = t '' {i | (s ∩ t i).Nonempty} :=
-  t.coeSet_subtype _
+lemma range_patch (t : TileSet ps ιₜ) (s : Set X) :
+    Set.range (t.patch s) = t '' {i | (s ∩ t i).Nonempty} :=
+  t.range_subtype _
 
-lemma coeSet_patch_subset (t : TileSet ps ιₜ) (s : Set X) :
-    (t.patch s : Set (PlacedTile ps)) ⊆ t :=
-  t.coeSet_subtype_subset _
+lemma range_patch_subset (t : TileSet ps ιₜ) (s : Set X) : Set.range (t.patch s) ⊆ Set.range t :=
+  t.range_subtype_subset _
 
 lemma mem_of_mem_patch {t : TileSet ps ιₜ} {s : Set X} {pt : PlacedTile ps} (h : pt ∈ t.patch s) :
     pt ∈ t :=
@@ -184,7 +184,7 @@ lemma mem_of_mem_patch {t : TileSet ps ιₜ} {s : Set X} {pt : PlacedTile ps} (
 
 lemma mem_patch_iff {t : TileSet ps ιₜ} {s : Set X} {pt : PlacedTile ps} :
     pt ∈ t.patch s ↔ (s ∩ pt).Nonempty ∧ pt ∈ t := by
-  rw [patch, mem_subtype_iff, TileSet.mem_def, ←exists_and_left]
+  rw [patch, mem_subtype_iff, ← exists_iff_mem, ←exists_and_left]
   refine exists_congr fun i ↦ ?_
   rw [and_congr_left_iff]
   rintro rfl

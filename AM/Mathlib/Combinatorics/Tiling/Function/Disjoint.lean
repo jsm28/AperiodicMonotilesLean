@@ -83,13 +83,13 @@ lemma Disjoint.reindex_of_surjective {t : TileSet ps ιₜ} {e : ιₜ' → ι�
     t.Disjoint := by
   simp [TileSet.disjoint_iff, Subsingleton.pairwise]
 
-lemma Disjoint.coeSet_disjoint {t : TileSet ps ιₜ} (hd : t.Disjoint) :
-    (t : Set (PlacedTile ps)).Pairwise fun x y ↦ Disjoint (x : Set X) y :=
+lemma Disjoint.range_disjoint {t : TileSet ps ιₜ} (hd : t.Disjoint) :
+    (Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y :=
   hd.range_pairwise (r := fun (x y : PlacedTile ps) ↦ Disjoint (x : Set X) y)
 
-lemma coeSet_disjoint_iff_disjoint_of_injective {t : TileSet ps ιₜ} (h : Injective t) :
-    ((t : Set (PlacedTile ps)).Pairwise fun x y ↦ Disjoint (x : Set X) y) ↔ t.Disjoint :=
-  ⟨fun hd ↦ hd.on_injective h Set.mem_range_self, Disjoint.coeSet_disjoint⟩
+lemma range_disjoint_iff_disjoint_of_injective {t : TileSet ps ιₜ} (h : Injective t) :
+    ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ↔ t.Disjoint :=
+  ⟨fun hd ↦ hd.on_injective h Set.mem_range_self, Disjoint.range_disjoint⟩
 
 /-- Whether the tiles of `t` are pairwise disjoint within the set `s`. -/
 protected def DisjointOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
@@ -292,7 +292,7 @@ lemma FiniteIntersections.finiteDistinctIntersections {t : TileSet ps ιₜ}
   intro x
   convert Set.Finite.image t (h x) using 1
   ext pt
-  simp only [Set.mem_ofPred_eq, Set.mem_image, TileSet.mem_def]
+  simp only [Set.mem_ofPred_eq, Set.mem_image]
   refine ⟨fun ⟨⟨i, hi⟩, hx⟩ ↦ ?_, fun ⟨i, ⟨hx, hi⟩⟩ ↦ ?_⟩
   · subst hi
     exact ⟨i, hx, rfl⟩
@@ -348,7 +348,7 @@ lemma FiniteIntersectionsOn.finiteDistinctIntersectionsOn {s : Set X} {t : TileS
   intro x hx
   convert Set.Finite.image t (h x hx) using 1
   ext pt
-  simp only [Set.mem_ofPred_eq, Set.mem_image, TileSet.mem_def]
+  simp only [Set.mem_ofPred_eq, Set.mem_image]
   refine ⟨fun ⟨⟨i, hi⟩, hx⟩ ↦ ?_, fun ⟨i, ⟨hx, hi⟩⟩ ↦ ?_⟩
   · subst hi
     exact ⟨i, hx, rfl⟩

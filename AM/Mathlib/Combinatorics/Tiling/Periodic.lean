@@ -149,7 +149,7 @@ lemma StronglyPeriodic.index_ne_zero_of_free [Nonempty X] {t : TileSet ps ιₜ}
 lemma StronglyPeriodic.finite_quotient_tilePoint {t : TileSet ps ιₜ} (h : t.StronglyPeriodic)
     (hf : t.FiniteDistinctIntersections) :
     Finite (MulAction.orbitRel.Quotient t.symmetryGroup
-      {x : Prod (t : Set (PlacedTile ps)) X // x.2 ∈ (x.1 : PlacedTile ps)}) := by
+      {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}) := by
   rw [← Set.finite_univ_iff, ← Set.preimage_univ (f := t.quotientPointOfquotientTilePoint),
     ← Set.biUnion_preimage_singleton]
   rw [stronglyPeriodic_iff] at h
@@ -161,7 +161,7 @@ lemma StronglyPeriodic.finite_quotient_tilePoint {t : TileSet ps ιₜ} (h : t.S
 
 lemma stronglyPeriodic_of_finite_quotient_tilePoint {t : TileSet ps ιₜ}
     (hf : Finite (MulAction.orbitRel.Quotient t.symmetryGroup
-      {x : Prod (t : Set (PlacedTile ps)) X // x.2 ∈ (x.1 : PlacedTile ps)}))
+      {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}))
     (hu : t.UnionEqUniv) : t.StronglyPeriodic := by
   rw [stronglyPeriodic_iff]
   rw [← Set.finite_univ_iff] at hf ⊢
