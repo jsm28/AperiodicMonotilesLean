@@ -5,7 +5,10 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.TileSet
+public import Mathlib.Algebra.Group.Action.Prod
+public import Mathlib.Combinatorics.Tiling.Tile
+
+import AM.Mathlib.Combinatorics.Tiling.SymmetryGroup
 
 /-!
 # Bundled functions on tilings
@@ -14,12 +17,12 @@ This file defines bundled functions on tilings in a discrete context.
 
 ## Main definitions
 
-* `TileSetFunction ps α H`: A bundled function from `TileSet ps ιₜ` to `α` that is invariant under
-change or permutation of index type `ιₜ` and under the action of group elements in `H`.
+* `TileSetFunction ps α H`: A bundled function from `ιₜ → PlacedTile ps` to `α` that is invariant
+under change or permutation of index type `ιₜ` and under the action of group elements in `H`.
 
-* `VarTileSetFunction Y ps α H`: A bundled function from `Y` (acted on by `G`) and `TileSet ps ιₜ`
-to `α` that is invariant under change or permutation of index type `ιₜ` and under the action of
-group elements in `H` on both the value from `Y` and the `TileSet`.
+* `VarTileSetFunction Y ps α H`: A bundled function from `Y` (acted on by `G`) and
+`ιₜ → PlacedTile ps` to `α` that is invariant under change or permutation of index type `ιₜ` and
+under the action of group elements in `H` on both the value from `Y` and the family of tiles.
 
 ## References
 
@@ -46,93 +49,95 @@ variable [EquivLike Eᵤ ιᵤ' ιᵤ]
 section
 
 variable (Y ps α H) in
-/-- A `TileSetFunction ps α H` is a function from `TileSet ps ιₜ` to `α` that is invariant under
-change or permutation of index type `ιₜ` (within the same universe) and under the action of group
-elements in `H`. -/
+/-- A `TileSetFunction ps α H` is a function from `ιₜ → PlacedTile ps` to `α` that is invariant
+under change or permutation of index type `ιₜ` (within the same universe) and under the action of
+group elements in `H`. -/
 @[ext] structure TileSetFunction where
   /-- The function.  Use the coercion to a function rather than using `toFun` directly. -/
-  toFun : {ιₜ : Type u} → TileSet ps ιₜ → α
+  toFun : {ιₜ : Type u} → (ιₜ → PlacedTile ps) → α
   /-- The function is invariant under reindexing. -/
-  reindex_eq' : ∀ {ιₜ ιₜ' : Type u} (f : ιₜ ≃ ιₜ') (t : TileSet ps ιₜ),
-    toFun (t.reindex f.symm) = toFun t
+  comp_eq' : ∀ {ιₜ ιₜ' : Type u} (f : ιₜ ≃ ιₜ') (t : ιₜ → PlacedTile ps),
+    toFun (t ∘ f.symm) = toFun t
   /-- The function is invariant under the group action within the subgroup `H`. -/
-  smul_eq : ∀ {ιₜ : Type u} {g : G} (t : TileSet ps ιₜ), g ∈ H → toFun (g • t) = toFun t
+  smul_eq : ∀ {ιₜ : Type u} {g : G} (t : ιₜ → PlacedTile ps), g ∈ H → toFun (g • t) = toFun t
 
 variable (Y ps α H) in
-/-- A `VarTileSetFunction Y ps α H` is a function from `Y` and `TileSet ps ιₜ` to `α` that is
+/-- A `VarTileSetFunction Y ps α H` is a function from `Y` and `ιₜ → PlacedTile ps` to `α` that is
 invariant under change or permutation of index type `ιₜ` (within the same universe) and under the
 action (on both arguments) of group elements in `H`. -/
 @[ext] structure VarTileSetFunction where
   /-- The function.  Use the coercion to a function rather than using `toFun` directly. -/
-  toFun : {ιₜ : Type u} → Y → TileSet ps ιₜ → α
+  toFun : {ιₜ : Type u} → Y → (ιₜ → PlacedTile ps) → α
   /-- The function is invariant under reindexing. -/
-  reindex_eq' : ∀ {ιₜ ιₜ' : Type u} (f : ιₜ ≃ ιₜ') (y : Y) (t : TileSet ps ιₜ),
-    toFun y (t.reindex f.symm) = toFun y t
+  comp_eq' : ∀ {ιₜ ιₜ' : Type u} (f : ιₜ ≃ ιₜ') (y : Y) (t : ιₜ → PlacedTile ps),
+    toFun y (t ∘ f.symm) = toFun y t
   /-- The function is invariant under the group action within the subgroup `H`. -/
-  smul_eq : ∀ {ιₜ : Type u} {g : G} (y : Y) (t : TileSet ps ιₜ), g ∈ H →
+  smul_eq : ∀ {ιₜ : Type u} {g : G} (y : Y) (t : ιₜ → PlacedTile ps), g ∈ H →
     toFun (g • y) (g • t) = toFun y t
 
 end
 
 namespace TileSetFunction
 
-instance : CoeFun (TileSetFunction ps α H) (fun _ ↦ {ιₜ : Type*} → TileSet ps ιₜ → α) where
+instance : CoeFun (TileSetFunction ps α H) (fun _ ↦ {ιₜ : Type*} → (ιₜ → PlacedTile ps) → α) where
   coe := toFun
 
 attribute [coe] toFun
 
 attribute [simp] smul_eq
 
-@[simp] lemma reindex_eq (f : TileSetFunction ps α H) (t : TileSet ps ιᵤ) (e : Eᵤ) :
-    f (t.reindex e) = f t :=
-  f.reindex_eq' (EquivLike.toEquiv e).symm t
+@[simp] lemma comp_eq (f : TileSetFunction ps α H) (t : ιᵤ → PlacedTile ps) (e : Eᵤ) :
+    f (t ∘ e) = f t :=
+  f.comp_eq' (EquivLike.toEquiv e).symm t
 
-@[simp] lemma reindex_eq_of_bijective (f : TileSetFunction ps α H) (t : TileSet ps ιᵤ)
-    {e : ιᵤ' → ιᵤ} (h : Bijective e) : f (t.reindex e) = f t :=
-  f.reindex_eq t <| Equiv.ofBijective e h
+@[simp] lemma comp_eq_of_bijective (f : TileSetFunction ps α H) (t : ιᵤ → PlacedTile ps)
+    {e : ιᵤ' → ιᵤ} (h : Bijective e) : f (t ∘ e) = f t :=
+  f.comp_eq t <| Equiv.ofBijective e h
 
-lemma coe_mk (f : {ιₜ : Type*} → TileSet ps ιₜ → α) (hr hs) :
+lemma coe_mk (f : {ιₜ : Type*} → (ιₜ → PlacedTile ps) → α) (hr hs) :
     (⟨f, hr, hs⟩ : TileSetFunction ps α H) = @f :=
   rfl
 
 @[simp, norm_cast] lemma coe_inj {f₁ f₂ : TileSetFunction ps α H} :
-    (@f₁ : {ιₜ : Type*} → TileSet ps ιₜ → α) = f₂ ↔ f₁ = f₂ :=
+    (@f₁ : {ιₜ : Type*} → (ιₜ → PlacedTile ps) → α) = f₂ ↔ f₁ = f₂ :=
   TileSetFunction.ext_iff.symm
 
 lemma coe_injective :
-    Injective (TileSetFunction.toFun : TileSetFunction ps α H → {ιₜ : Type*} → TileSet ps ιₜ → α) :=
+    Injective (TileSetFunction.toFun : TileSetFunction ps α H → {ιₜ : Type*} →
+      (ιₜ → PlacedTile ps) → α) :=
   fun _ _ ↦ coe_inj.1
 
-lemma reindex_iff {f : TileSetFunction ps Prop H} {t : TileSet ps ιᵤ} (e : Eᵤ) :
-    f (t.reindex e) ↔ f t :=
+lemma comp_iff {f : TileSetFunction ps Prop H} {t : ιᵤ → PlacedTile ps} (e : Eᵤ) :
+    f (t ∘ e) ↔ f t :=
   by simp
 
-lemma reindex_iff_of_bijective {f : TileSetFunction ps Prop H} {t : TileSet ps ιᵤ} {e : ιᵤ' → ιᵤ}
-    (h : Bijective e) : f (t.reindex e) ↔ f t :=
+lemma comp_iff_of_bijective {f : TileSetFunction ps Prop H} {t : ιᵤ → PlacedTile ps} {e : ιᵤ' → ιᵤ}
+    (h : Bijective e) : f (t ∘ e) ↔ f t :=
   by simp [h]
 
-lemma smul_iff {f : TileSetFunction ps Prop H} {g : G} {t : TileSet ps ιₜ} (hg : g ∈ H) :
+lemma smul_iff {f : TileSetFunction ps Prop H} {g : G} {t : ιₜ → PlacedTile ps} (hg : g ∈ H) :
     f (g • t) ↔ f t :=
   by simp [hg]
 
-lemma eq_of_range_eq_of_injective (f : TileSetFunction ps α H) {t₁ : TileSet ps ιᵤ}
-    {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
+lemma eq_of_range_eq_of_injective (f : TileSetFunction ps α H) {t₁ : ιᵤ → PlacedTile ps}
+    {t₂ : ιᵤ' → PlacedTile ps} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
     (h₂ : Injective t₂) : f t₁ = f t₂ := by
-  rw [← TileSet.reindex_equivOfRangeEqOfInjective h h₁ h₂]
-  exact (reindex_eq _ _ _).symm
+  rw [← comp_equivOfRangeEqOfInjective h h₁ h₂]
+  exact (comp_eq _ _ _).symm
 
-lemma iff_of_range_eq_of_injective (f : TileSetFunction ps Prop H) {t₁ : TileSet ps ιᵤ}
-    {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
+lemma iff_of_range_eq_of_injective (f : TileSetFunction ps Prop H) {t₁ : ιᵤ → PlacedTile ps}
+    {t₂ : ιᵤ' → PlacedTile ps} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
     (h₂ : Injective t₂) : f t₁ ↔ f t₂ := by
   simpa using f.eq_of_range_eq_of_injective h h₁ h₂
 
 variable (ps H) in
 /-- The constant `TileSetFunction`. -/
 protected def const (a : α) : TileSetFunction ps α H :=
-  ⟨fun {ιₜ} ↦ const (TileSet ps ιₜ) a, by simp, by simp⟩
+  ⟨fun {ιₜ} ↦ const (ιₜ → PlacedTile ps) a, by simp, by simp⟩
 
 variable (H) in
-@[simp] lemma const_apply (a : α) (t : TileSet ps ιₜ) : TileSetFunction.const ps H a t = a := rfl
+@[simp] lemma const_apply (a : α) (t : ιₜ → PlacedTile ps) : TileSetFunction.const ps H a t = a :=
+  rfl
 
 instance [Nonempty α] : Nonempty (TileSetFunction ps α H) :=
   ⟨TileSetFunction.const ps H <| Classical.arbitrary _⟩
@@ -141,7 +146,7 @@ instance [Nonempty α] : Nonempty (TileSetFunction ps α H) :=
 protected def comp (f : TileSetFunction ps α H) (fab : α → β) : TileSetFunction ps β H :=
   ⟨fab ∘ f.toFun, by simp, fun _ hg ↦ by simp [hg]⟩
 
-@[simp] lemma comp_apply (f : TileSetFunction ps α H) (fab : α → β) (t : TileSet ps ιₜ) :
+@[simp] lemma comp_apply (f : TileSetFunction ps α H) (fab : α → β) (t : ιₜ → PlacedTile ps) :
     f.comp fab t = fab (f t) :=
   rfl
 
@@ -152,10 +157,10 @@ lemma comp_comp (f : TileSetFunction ps α H) (fab : α → β) (fbg : β → γ
 /-- Combining two `TileSetFunction`s with a function on their result types. -/
 protected def comp₂ (f : TileSetFunction ps α H) (f' : TileSetFunction ps β H) (fabg : α → β → γ) :
     TileSetFunction ps γ H :=
-  ⟨fun {ιₜ : Type*} (t : TileSet ps ιₜ) ↦ fabg (f t) (f' t), by simp, fun _ hg ↦ by simp [hg]⟩
+  ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ fabg (f t) (f' t), by simp, fun _ hg ↦ by simp [hg]⟩
 
 @[simp] lemma comp₂_apply (f : TileSetFunction ps α H) (f' : TileSetFunction ps β H)
-    (fabg : α → β → γ) (t : TileSet ps ιₜ) : f.comp₂ f' fabg t = fabg (f t) (f' t) :=
+    (fabg : α → β → γ) (t : ιₜ → PlacedTile ps) : f.comp₂ f' fabg t = fabg (f t) (f' t) :=
   rfl
 
 /-- Converting a `TileSetFunction ps α H` to one using a subgroup of `H`. -/
@@ -165,7 +170,7 @@ protected def ofLE {H' : Subgroup G} (h : H' ≤ H) :
   inj' f f' h := by simpa using h
 
 @[simp] lemma ofLE_apply (f : TileSetFunction ps α H) {H' : Subgroup G} (h : H' ≤ H)
-    (t : TileSet ps ιₜ) : f.ofLE h t = f t :=
+    (t : ιₜ → PlacedTile ps) : f.ofLE h t = f t :=
   rfl
 
 variable (ps) in
@@ -185,64 +190,65 @@ end TileSetFunction
 
 namespace VarTileSetFunction
 
-instance : CoeFun (VarTileSetFunction Y ps α H) (fun _ ↦ {ιₜ : Type*} → Y → TileSet ps ιₜ → α) where
+instance : CoeFun (VarTileSetFunction Y ps α H) (fun _ ↦ {ιₜ : Type*} → Y → (ιₜ → PlacedTile ps)
+    → α) where
   coe := toFun
 
 attribute [coe] toFun
 
 attribute [simp] smul_eq
 
-@[simp] lemma reindex_eq (f : VarTileSetFunction Y ps α H) (y : Y) (t : TileSet ps ιᵤ) (e : Eᵤ) :
-    f y (t.reindex e) = f y t :=
-  f.reindex_eq' (EquivLike.toEquiv e).symm y t
+@[simp] lemma comp_eq (f : VarTileSetFunction Y ps α H) (y : Y) (t : ιᵤ → PlacedTile ps) (e : Eᵤ) :
+    f y (t ∘ e) = f y t :=
+  f.comp_eq' (EquivLike.toEquiv e).symm y t
 
-@[simp] lemma reindex_eq_of_bijective (f : VarTileSetFunction Y ps α H) (y : Y) (t : TileSet ps ιᵤ)
-    {e : ιᵤ' → ιᵤ} (h : Bijective e) : f y (t.reindex e) = f y t :=
-  f.reindex_eq y t <| Equiv.ofBijective e h
+@[simp] lemma comp_eq_of_bijective (f : VarTileSetFunction Y ps α H) (y : Y)
+    (t : ιᵤ → PlacedTile ps) {e : ιᵤ' → ιᵤ} (h : Bijective e) : f y (t ∘ e) = f y t :=
+  f.comp_eq y t <| Equiv.ofBijective e h
 
-lemma coe_mk (f : {ιₜ : Type*} → Y → TileSet ps ιₜ → α) (hr hs) :
+lemma coe_mk (f : {ιₜ : Type*} → Y → (ιₜ → PlacedTile ps) → α) (hr hs) :
     (⟨f, hr, hs⟩ : VarTileSetFunction Y ps α H) = @f :=
   rfl
 
 @[simp, norm_cast] lemma coe_inj {f₁ f₂ : VarTileSetFunction Y ps α H} :
-    (@f₁ : {ιₜ : Type*} → Y → TileSet ps ιₜ → α) = f₂ ↔ f₁ = f₂ :=
+    (@f₁ : {ιₜ : Type*} → Y → (ιₜ → PlacedTile ps) → α) = f₂ ↔ f₁ = f₂ :=
   VarTileSetFunction.ext_iff.symm
 
 lemma coe_injective :
     Injective (VarTileSetFunction.toFun :
-      VarTileSetFunction Y ps α H → {ιₜ : Type*} → Y → TileSet ps ιₜ → α) :=
+      VarTileSetFunction Y ps α H → {ιₜ : Type*} → Y → (ιₜ → PlacedTile ps) → α) :=
   fun _ _ ↦ coe_inj.1
 
-lemma reindex_iff {f : VarTileSetFunction Y ps Prop H} {y : Y} {t : TileSet ps ιᵤ} (e : Eᵤ) :
-    f y (t.reindex e) ↔ f y t :=
+lemma comp_iff {f : VarTileSetFunction Y ps Prop H} {y : Y} {t : ιᵤ → PlacedTile ps} (e : Eᵤ) :
+    f y (t ∘ e) ↔ f y t :=
   by simp
 
-lemma reindex_iff_of_bijective {f : VarTileSetFunction Y ps Prop H} {y : Y} {t : TileSet ps ιᵤ}
-    {e : ιᵤ' → ιᵤ} (h : Bijective e) : f y (t.reindex e) ↔ f y t :=
+lemma comp_iff_of_bijective {f : VarTileSetFunction Y ps Prop H} {y : Y} {t : ιᵤ → PlacedTile ps}
+    {e : ιᵤ' → ιᵤ} (h : Bijective e) : f y (t ∘ e) ↔ f y t :=
   by simp [h]
 
-lemma smul_iff {f : VarTileSetFunction Y ps Prop H} {g : G} {y : Y} {t : TileSet ps ιₜ}
+lemma smul_iff {f : VarTileSetFunction Y ps Prop H} {g : G} {y : Y} {t : ιₜ → PlacedTile ps}
     (hg : g ∈ H) : f (g • y) (g • t) ↔ f y t :=
   by simp [hg]
 
-lemma eq_of_range_eq_of_injective (f : VarTileSetFunction Y ps α H) (y : Y) {t₁ : TileSet ps ιᵤ}
-    {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
-    (h₂ : Injective t₂) : f y t₁ = f y t₂ := by
-  rw [← TileSet.reindex_equivOfRangeEqOfInjective h h₁ h₂]
-  exact (reindex_eq _ _ _ _).symm
+lemma eq_of_range_eq_of_injective (f : VarTileSetFunction Y ps α H) (y : Y)
+    {t₁ : ιᵤ → PlacedTile ps} {t₂ : ιᵤ' → PlacedTile ps} (h : Set.range t₁ = Set.range t₂)
+    (h₁ : Injective t₁) (h₂ : Injective t₂) : f y t₁ = f y t₂ := by
+  rw [← comp_equivOfRangeEqOfInjective h h₁ h₂]
+  exact (comp_eq _ _ _ _).symm
 
 lemma iff_of_range_eq_of_injective (f : VarTileSetFunction Y ps Prop H) {y : Y}
-    {t₁ : TileSet ps ιᵤ} {t₂ : TileSet ps ιᵤ'} (h : Set.range t₁ = Set.range t₂)
+    {t₁ : ιᵤ → PlacedTile ps} {t₂ : ιᵤ' → PlacedTile ps} (h : Set.range t₁ = Set.range t₂)
     (h₁ : Injective t₁) (h₂ : Injective t₂) : f y t₁ ↔ f y t₂ := by
   simpa using f.eq_of_range_eq_of_injective y h h₁ h₂
 
 variable (Y ps H) in
 /-- The constant `VarTileSetFunction`. -/
 protected def const (a : α) : VarTileSetFunction Y ps α H :=
-  ⟨fun {ιₜ} ↦ const Y (const (TileSet ps ιₜ) a), by simp, by simp⟩
+  ⟨fun {ιₜ} ↦ const Y (const (ιₜ → PlacedTile ps) a), by simp, by simp⟩
 
 variable (H) in
-@[simp] lemma const_apply (a : α) (y : Y) (t : TileSet ps ιₜ) :
+@[simp] lemma const_apply (a : α) (y : Y) (t : ιₜ → PlacedTile ps) :
     VarTileSetFunction.const Y ps H a y t = a :=
   rfl
 
@@ -254,7 +260,7 @@ protected def comp (f : VarTileSetFunction Y ps α H) (fab : α → β) : VarTil
   ⟨fun y ↦ fab ∘ (f.toFun y), by simp, fun _ _ hg ↦ by simp [hg]⟩
 
 @[simp] lemma comp_apply (f : VarTileSetFunction Y ps α H) (fab : α → β) (y : Y)
-    (t : TileSet ps ιₜ) : f.comp fab y t = fab (f y t) :=
+    (t : ιₜ → PlacedTile ps) : f.comp fab y t = fab (f y t) :=
   rfl
 
 lemma comp_comp (f : VarTileSetFunction Y ps α H) (fab : α → β) (fbg : β → γ) :
@@ -264,12 +270,13 @@ lemma comp_comp (f : VarTileSetFunction Y ps α H) (fab : α → β) (fbg : β �
 /-- Combining two `VarTileSetFunction`s with a function on their result types. -/
 protected def comp₂ (f : VarTileSetFunction Y ps α H) (f' : VarTileSetFunction Y ps β H)
     (fabg : α → β → γ) : VarTileSetFunction Y ps γ H :=
-  ⟨fun {ιₜ : Type*} (y : Y) (t : TileSet ps ιₜ) ↦ fabg (f y t) (f' y t),
+  ⟨fun {ιₜ : Type*} (y : Y) (t : ιₜ → PlacedTile ps) ↦ fabg (f y t) (f' y t),
    by simp,
    fun _ _ hg ↦ by simp [hg]⟩
 
 @[simp] lemma comp₂_apply (f : VarTileSetFunction Y ps α H) (f' : VarTileSetFunction Y ps β H)
-    (fabg : α → β → γ) (y : Y) (t : TileSet ps ιₜ) : f.comp₂ f' fabg y t = fabg (f y t) (f' y t) :=
+    (fabg : α → β → γ) (y : Y) (t : ιₜ → PlacedTile ps) :
+    f.comp₂ f' fabg y t = fabg (f y t) (f' y t) :=
   rfl
 
 /-- Converting a `VarTileSetFunction Y ps α H` to one using a subgroup of `H`. -/
@@ -279,7 +286,7 @@ protected def ofLE {H' : Subgroup G} (h : H' ≤ H) :
   inj' f f' h := by simpa using h
 
 @[simp] lemma ofLE_apply (f : VarTileSetFunction Y ps α H) {H' : Subgroup G} (h : H' ≤ H)
-    (y : Y) (t : TileSet ps ιₜ) : f.ofLE h y t = f y t :=
+    (y : Y) (t : ιₜ → PlacedTile ps) : f.ofLE h y t = f y t :=
   rfl
 
 variable (Y ps) in
@@ -307,7 +314,7 @@ def toTileSetFunction (f : VarTileSetFunction Y ps α H) (y : Y) :
      rw [smul_eq _ _ _ (Subgroup.mem_inf.1 hg).1]⟩
 
 @[simp] lemma toTileSetFunction_apply (f : VarTileSetFunction Y ps α H) (y : Y)
-    (t : TileSet ps ιₜ) : f.toTileSetFunction y t = f y t :=
+    (t : ιₜ → PlacedTile ps) : f.toTileSetFunction y t = f y t :=
   rfl
 
 variable (ps H) in
@@ -344,7 +351,8 @@ protected def «forall» (f : VarTileSetFunction Y ps Prop H) (s : Set Y) :
          rw [← hg.2]
          exact Set.smul_mem_smul_set hy⟩
 
-@[simp] lemma forall_apply {f : VarTileSetFunction Y ps Prop H} {s : Set Y} {t : TileSet ps ιₜ} :
+@[simp] lemma forall_apply {f : VarTileSetFunction Y ps Prop H} {s : Set Y}
+    {t : ιₜ → PlacedTile ps} :
     f.forall s t ↔ ∀ y ∈ s, f y t :=
   Iff.rfl
 
@@ -379,7 +387,7 @@ def forallVar (f : VarTileSetFunction (Y × Z) ps Prop H) (s : Set Y) :
          exact Set.smul_mem_smul_set hy⟩
 
 @[simp] lemma forallVar_apply {f : VarTileSetFunction (Y × Z) ps Prop H} {s : Set Y} {z : Z}
-    {t : TileSet ps ιₜ} :
+    {t : ιₜ → PlacedTile ps} :
     f.forallVar s z t ↔ ∀ y ∈ s, f (y, z) t :=
   Iff.rfl
 
@@ -398,8 +406,8 @@ first argument. -/
 def toVarTileSetFunction (f : TileSetFunction ps α H) : VarTileSetFunction Y ps α H :=
   ⟨fun {ιₜ} ↦ const Y f.toFun, by simp, fun _ _ hg ↦ by simp [hg]⟩
 
-@[simp] lemma toVarTileSetFunction_apply (f : TileSetFunction ps α H) (y : Y) (t : TileSet ps ιₜ) :
-    f.toVarTileSetFunction Y y t = f t :=
+@[simp] lemma toVarTileSetFunction_apply (f : TileSetFunction ps α H) (y : Y)
+    (t : ιₜ → PlacedTile ps) : f.toVarTileSetFunction Y y t = f t :=
   rfl
 
 variable (Y ps H) in

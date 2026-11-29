@@ -21,8 +21,7 @@ here.
 
 ## Main definitions
 
-* `t.subtype p`: The `TileSet` of those tiles from `t` whose indices have property `p`.
-* `t.patch s`: The `TileSet` of those tiles from `t` containing a point from `s`.
+* `patch t s`: The family of those tiles from `t` containing a point from `s`.
 
 ## References
 
@@ -44,248 +43,203 @@ variable {ps : Protoset G X ιₚ} {H : Subgroup G}
 universe u
 variable {ιᵤ ιᵤ' : Type u} [EquivLike Eᵤ ιᵤ' ιᵤ]
 
-namespace TileSet
+protected lemma TilesDisjoint.restrict {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t)
+    (p : ιₜ → Prop) : TilesDisjoint (Subtype.restrict p t) :=
+  TilesDisjoint.comp_of_injective hd Subtype.val_injective
 
-/-- The `TileSet` of those tiles from `t` whose indices have property `p`. -/
-protected def subtype (t : TileSet ps ιₜ) (p : ιₜ → Prop) : TileSet ps (Subtype p) :=
-  t.reindex Subtype.val
+protected lemma FiniteIntersections.restrict {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersections t) (p : ιₜ → Prop) :
+    FiniteIntersections (Subtype.restrict p t) :=
+  FiniteIntersections.comp_of_injective hfi Subtype.val_injective
 
-@[simp] lemma coe_subtype (t : TileSet ps ιₜ) (p : ιₜ → Prop) : ↑(t.subtype p) = ↑t ∘ Subtype.val :=
-  rfl
+protected lemma FiniteDistinctIntersections.restrict {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersections t) (p : ιₜ → Prop) :
+    FiniteDistinctIntersections (Subtype.restrict p t) :=
+  FiniteDistinctIntersections.comp hfi
 
-@[simp] lemma subtype_apply (t : TileSet ps ιₜ) (p : ιₜ → Prop) (i : Subtype p) :
-    t.subtype p i = t i :=
-  rfl
-
-lemma injective_subtype_of_injective {t : TileSet ps ιₜ} (p : ιₜ → Prop) (ht : Injective t) :
-    Injective (t.subtype p) :=
-  (injective_reindex_iff_injective ht).2 Subtype.val_injective
-
-lemma reindex_subtypeEquiv (t : TileSet ps ιₜ) {p : ιₜ → Prop} {e : ιₜ' ≃ ιₜ} {q : ιₜ' → Prop}
-    (h : ∀ i, q i ↔ p (e i)) :
-    (t.subtype p).reindex (Equiv.subtypeEquiv e h) = (t.reindex e).subtype q :=
-  rfl
-
-lemma reindex_subtypeEquivRight (t : TileSet ps ιₜ) {p q : ιₜ → Prop} (h : ∀ i, q i ↔ p i) :
-    (t.subtype p).reindex (Equiv.subtypeEquivRight h) = t.subtype q :=
-  rfl
-
-lemma range_subtype (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
-    Set.range (t.subtype p) = t '' {i | p i} := by
-  rw [TileSet.subtype, coe_reindex, Set.range_comp, Subtype.range_coe_subtype]
-
-lemma range_subtype_subset (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
-    (Set.range (t.subtype p)) ⊆ Set.range t :=
-  t.range_reindex_subset _
-
-lemma mem_subtype_iff {t : TileSet ps ιₜ} {p : ιₜ → Prop} {pt : PlacedTile ps} :
-    pt ∈ t.subtype p ↔ ∃ i, p i ∧ t i = pt := by
-  rw [← exists_iff_mem, ← Set.mem_range, range_subtype]
-  simp
-
-lemma mem_of_mem_subtype {t : TileSet ps ιₜ} {p : ιₜ → Prop} {pt : PlacedTile ps}
-    (h : pt ∈ t.subtype p) : pt ∈ t :=
-  t.mem_of_mem_reindex h
-
-lemma smul_subtype (g : G) (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
-    g • (t.subtype p) = (g • t).subtype p :=
-  t.smul_reindex _ _
-
-lemma card_subtype_le (t : TileSet ps ιₜ) (p : ιₜ → Prop) : (t.subtype p).card ≤ t.card :=
-  t.card_reindex_le_of_injective Subtype.val_injective
-
-protected lemma Disjoint.subtype {t : TileSet ps ιₜ} (hd : t.Disjoint) (p : ιₜ → Prop) :
-    (t.subtype p).Disjoint :=
-  TileSet.Disjoint.reindex_of_injective hd Subtype.val_injective
-
-protected lemma FiniteIntersections.subtype {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersections) (p : ιₜ → Prop) :
-    (t.subtype p).FiniteIntersections :=
-  FiniteIntersections.reindex_of_injective hfi Subtype.val_injective
-
-protected lemma FiniteDistinctIntersections.subtype {t : TileSet ps ιₜ}
-    (hfi : t.FiniteDistinctIntersections) (p : ιₜ → Prop) :
-    (t.subtype p).FiniteDistinctIntersections :=
-  FiniteDistinctIntersections.reindex hfi
-
-lemma union_subtype (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
-    ⋃ i, (t.subtype p i : Set X) = ⋃ (i) (_ : p i), (t i : Set X) := by
+lemma union_restrict (t : ιₜ → PlacedTile ps) (p : ιₜ → Prop) :
+    ⋃ i, (Subtype.restrict p t i : Set X) = ⋃ (i) (_ : p i), (t i : Set X) := by
   ext x
   simp
 
-lemma union_subtype' (t : TileSet ps ιₜ) (p : ιₜ → Prop) :
-    ⋃ pt ∈ t.subtype p, (pt : Set X) = ⋃ (i) (_ : p i), (t i : Set X) := by
-  rw [union_of_mem_eq_iUnion, union_subtype]
+lemma union_restrict' (t : ιₜ → PlacedTile ps) (p : ιₜ → Prop) :
+    ⋃ pt ∈ Set.range (Subtype.restrict p t), (pt : Set X) = ⋃ (i) (_ : p i), (t i : Set X) := by
+  simp
 
-lemma reindex_subtypeSubtypeEquivSubtypeInter (t : TileSet ps ιₜ) (p q : ιₜ → Prop) :
-    (t.subtype (fun i ↦ p i ∧ q i)).reindex (Equiv.subtypeSubtypeEquivSubtypeInter p q) =
-      (t.subtype p).subtype (q ∘ Subtype.val) :=
+lemma comp_subtypeSubtypeEquivSubtypeInter (t : ιₜ → PlacedTile ps) (p q : ιₜ → Prop) :
+    (Subtype.restrict (fun i ↦ p i ∧ q i) t) ∘ (Equiv.subtypeSubtypeEquivSubtypeInter p q) =
+      Subtype.restrict (q ∘ Subtype.val) (Subtype.restrict p t) :=
   rfl
 
-/-- The `TileSet` of those tiles from `t` containing a point from `s`. -/
-def patch (t : TileSet ps ιₜ) (s : Set X) :
-    TileSet ps (Subtype (fun i ↦ (s ∩ t i).Nonempty)) :=
-  t.subtype _
+/-- The family of those tiles from `t` containing a point from `s`. -/
+def patch (t : ιₜ → PlacedTile ps) (s : Set X) :
+    (Subtype (fun i ↦ (s ∩ t i).Nonempty)) → PlacedTile ps :=
+  Subtype.restrict _ t
 
-@[simp] lemma coe_patch (t : TileSet ps ιₜ) (s : Set X) : ↑(t.patch s) = ↑t ∘ Subtype.val :=
-  t.coe_subtype _
+lemma coe_patch (t : ιₜ → PlacedTile ps) (s : Set X) : ↑(patch t s) = ↑t ∘ Subtype.val :=
+  rfl
 
-@[simp] lemma patch_apply (t : TileSet ps ιₜ) (s : Set X) (i) :
-    t.patch s i = t i :=
-  t.subtype_apply _ _
+@[simp] lemma patch_apply (t : ιₜ → PlacedTile ps) (s : Set X) (i) :
+    patch t s i = t i :=
+  rfl
 
-lemma card_patch_apply_of_inter_nonempty (t : TileSet ps ιₜ) {s : Set X} {pt : PlacedTile ps}
-    (h : (s ∩ pt).Nonempty) : (t.patch s).card pt = #(↑t ⁻¹' {pt}) := by
-  rw [card_apply, Cardinal.eq]
-  let f : (t.patch s) ⁻¹' {pt} → t ⁻¹' {pt} := fun ⟨⟨i, _⟩, hi'⟩ ↦ ⟨i, hi'⟩
+lemma cardTiles_patch_apply_of_inter_nonempty (t : ιₜ → PlacedTile ps) {s : Set X}
+    {pt : PlacedTile ps} (h : (s ∩ pt).Nonempty) : cardTiles (patch t s) pt = #(↑t ⁻¹' {pt}) := by
+  rw [cardTiles_apply, Cardinal.eq]
+  let f : (patch t s) ⁻¹' {pt} → t ⁻¹' {pt} := fun ⟨⟨i, _⟩, hi'⟩ ↦ ⟨i, hi'⟩
   refine ⟨Equiv.ofBijective f ⟨fun i j h ↦ ?_, fun i ↦ ⟨⟨⟨i, ?_⟩, ?_⟩, rfl⟩⟩⟩
-  · simpa [coe_patch, Subtype.ext_iff, f] using h
+  · simpa [coe_patch, ← Subtype.ext_iff, f] using h
   · convert h
     exact i.property
   · exact i.property
 
-lemma card_patch_apply_of_inter_eq_empty (t : TileSet ps ιₜ) {s : Set X} {pt : PlacedTile ps}
-    (h : (s ∩ pt) = ∅) : (t.patch s).card pt = 0 := by
-  rw [card_apply, Cardinal.mk_eq_zero_iff]
+lemma cardTiles_patch_apply_of_inter_eq_empty (t : ιₜ → PlacedTile ps) {s : Set X}
+    {pt : PlacedTile ps} (h : (s ∩ pt) = ∅) : cardTiles (patch t s) pt = 0 := by
+  rw [cardTiles_apply, Cardinal.mk_eq_zero_iff]
   simp only [coe_patch, isEmpty_subtype, Set.mem_preimage, comp_apply, Set.mem_singleton_iff,
              Subtype.forall]
   rintro i hne rfl
   simp [h] at hne
 
-lemma injective_patch_of_injective {t : TileSet ps ιₜ} (s : Set X) (ht : Injective t) :
-    Injective (t.patch s) :=
-  injective_subtype_of_injective _ ht
+lemma injective_patch_of_injective {t : ιₜ → PlacedTile ps} (s : Set X) (ht : Injective t) :
+    Injective (patch t s) :=
+  (ht.of_comp_iff _).2 Subtype.val_injective
 
-lemma patch_reindex_subtypeEquiv (t : TileSet ps ιₜ) (s : Set X) (e : ιₜ' ≃ ιₜ) :
-    (t.patch s).reindex (Equiv.subtypeEquiv e fun _ ↦ Iff.rfl) = (t.reindex e).patch s :=
+lemma patch_comp_subtypeEquiv (t : ιₜ → PlacedTile ps) (s : Set X) (e : ιₜ' ≃ ιₜ) :
+    (patch t s) ∘ (Equiv.subtypeEquiv e fun _ ↦ Iff.rfl) = patch (t ∘ e) s :=
   rfl
 
-lemma patch_reindex_subtypeEquivRight (t : TileSet ps ιₜ) {s₁ s₂ : Set X}
+lemma patch_comp_subtypeEquivRight (t : ιₜ → PlacedTile ps) {s₁ s₂ : Set X}
     (h : ∀ i, (s₂ ∩ t i).Nonempty ↔ (s₁ ∩ t i).Nonempty) :
-    (t.patch s₁).reindex (Equiv.subtypeEquivRight h) = t.patch s₂ :=
-  t.reindex_subtypeEquivRight h
-
-@[simp] lemma card_patch_reindex_of_equivLike (t : TileSet ps ιᵤ) (s : Set X) (e : Eᵤ) :
-    ((t.reindex e).patch s).card = (t.patch s).card := by
-  change ((t.reindex (e : ιᵤ' ≃ ιᵤ)).patch s).card = _
-  rw [← patch_reindex_subtypeEquiv]
-  exact card_reindex_of_equivLike _ _
-
-lemma range_patch (t : TileSet ps ιₜ) (s : Set X) :
-    Set.range (t.patch s) = t '' {i | (s ∩ t i).Nonempty} :=
-  t.range_subtype _
-
-lemma range_patch_subset (t : TileSet ps ιₜ) (s : Set X) : Set.range (t.patch s) ⊆ Set.range t :=
-  t.range_subtype_subset _
-
-lemma mem_of_mem_patch {t : TileSet ps ιₜ} {s : Set X} {pt : PlacedTile ps} (h : pt ∈ t.patch s) :
-    pt ∈ t :=
-  t.mem_of_mem_subtype h
-
-lemma mem_patch_iff {t : TileSet ps ιₜ} {s : Set X} {pt : PlacedTile ps} :
-    pt ∈ t.patch s ↔ (s ∩ pt).Nonempty ∧ pt ∈ t := by
-  rw [patch, mem_subtype_iff, ← exists_iff_mem, ←exists_and_left]
-  refine exists_congr fun i ↦ ?_
-  rw [and_congr_left_iff]
-  rintro rfl
+    (patch t s₁) ∘ (Equiv.subtypeEquivRight h) = patch t s₂ :=
   rfl
 
-/-- An equivalence between index subtypes for a patch from a `TileSet` and a corresponding patch
-with the same group element applied to both the `TileSet` and the set of points. -/
-def smulPatchEquiv (g : G) (t : TileSet ps ιₜ) (s : Set X) :
+@[simp] lemma cardTiles_patch_comp_of_equivLike (t : ιᵤ → PlacedTile ps) (s : Set X) (e : Eᵤ) :
+    cardTiles (patch (t ∘ e) s) = cardTiles (patch t s) := by
+  change cardTiles (patch (t ∘ (e : ιᵤ' ≃ ιᵤ)) s) = _
+  rw [← patch_comp_subtypeEquiv]
+  exact cardTiles_comp_of_equivLike _ _
+
+lemma range_patch (t : ιₜ → PlacedTile ps) (s : Set X) :
+    Set.range (patch t s) = t '' {i | (s ∩ t i).Nonempty} := by
+  rw [coe_patch, Set.range_comp, Subtype.range_coe_subtype]
+
+lemma range_patch_subset (t : ιₜ → PlacedTile ps) (s : Set X) :
+    Set.range (patch t s) ⊆ Set.range t := by
+  rw [coe_patch]
+  exact Set.range_comp_subset_range _ _
+
+lemma mem_of_mem_patch {t : ιₜ → PlacedTile ps} {s : Set X} {pt : PlacedTile ps}
+    (h : pt ∈ Set.range (patch t s)) : pt ∈ Set.range t := by
+  exact Set.mem_of_mem_of_subset h (range_patch_subset _ _)
+
+lemma mem_patch_iff {t : ιₜ → PlacedTile ps} {s : Set X} {pt : PlacedTile ps} :
+    pt ∈ Set.range (patch t s) ↔ (s ∩ pt).Nonempty ∧ pt ∈ Set.range t := by
+  rw [coe_patch]
+  grind
+
+/-- An equivalence between index subtypes for a patch from a family and a corresponding patch
+with the same group element applied to both the family and the set of points. -/
+def smulPatchEquiv (g : G) (t : ιₜ → PlacedTile ps) (s : Set X) :
     {i // (g • s ∩ ((g • t) i)).Nonempty} ≃ {i // (s ∩ t i).Nonempty} :=
-  Equiv.subtypeEquivRight (by simp)
+  Equiv.subtypeEquivRight (by simp [← Set.smul_set_inter])
 
-lemma smul_patch (g : G) (t : TileSet ps ιₜ) (s : Set X) :
-    (g • (t.patch s)).reindex (smulPatchEquiv g t s) = (g • t).patch (g • s) :=
+lemma smul_patch (g : G) (t : ιₜ → PlacedTile ps) (s : Set X) :
+    (g • (patch t s)) ∘ (smulPatchEquiv g t s) = patch (g • t) (g • s) :=
   rfl
 
-@[simp] lemma card_smul_patch (g : G) (t : TileSet ps ιₜ) (s : Set X) :
-    ((g • t).patch (g • s)).card = g • (t.patch s).card := by
-  rw [← smul_patch, ← card_smul, card_reindex_of_equivLike]
+@[simp] lemma cardTiles_smul_patch (g : G) (t : ιₜ → PlacedTile ps) (s : Set X) :
+    cardTiles (patch (g • t) (g • s)) = cardTiles (g • (patch t s)) := by
+  rw [← smul_patch, cardTiles_smul, cardTiles_comp_of_equivLike, cardTiles_smul]
 
-lemma card_patch_le (t : TileSet ps ιₜ) (s : Set X) : (t.patch s).card ≤ t.card :=
-  t.card_subtype_le _
+lemma cardTiles_patch_le (t : ιₜ → PlacedTile ps) (s : Set X) :
+    cardTiles (patch t s) ≤ cardTiles t :=
+  cardTiles_comp_le_of_injective t Subtype.val_injective
 
-lemma Disjoint.patch {t : TileSet ps ιₜ} (hd : TileSet.Disjoint t) (s : Set X) :
-    TileSet.Disjoint (t.patch s) :=
-  TileSet.Disjoint.subtype hd _
+lemma TilesDisjoint.patch {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) (s : Set X) :
+    TilesDisjoint (patch t s) :=
+  TilesDisjoint.restrict hd _
 
-protected lemma FiniteIntersections.patch {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersections) (s : Set X) :
-    (t.patch s).FiniteIntersections :=
-  FiniteIntersections.subtype hfi _
+protected lemma FiniteIntersections.patch {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersections t) (s : Set X) :
+    FiniteIntersections (patch t s) :=
+  FiniteIntersections.restrict hfi _
 
-protected lemma FiniteDistinctIntersections.patch {t : TileSet ps ιₜ}
-    (hfi : t.FiniteDistinctIntersections) (s : Set X) :
-    (t.patch s).FiniteDistinctIntersections :=
-  FiniteDistinctIntersections.subtype hfi _
+protected lemma FiniteDistinctIntersections.patch {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersections t) (s : Set X) :
+    FiniteDistinctIntersections (patch t s) :=
+  FiniteDistinctIntersections.restrict hfi _
 
-lemma union_patch (t : TileSet ps ιₜ) (s : Set X) :
-    ⋃ i, (t.patch s i : Set X) = ⋃ (i) (_ : (s ∩ t i).Nonempty), (t i : Set X) :=
-  t.union_subtype _
+lemma union_patch (t : ιₜ → PlacedTile ps) (s : Set X) :
+    ⋃ i, (patch t s i : Set X) = ⋃ (i) (_ : (s ∩ t i).Nonempty), (t i : Set X) :=
+  union_restrict t _
 
-lemma union_patch' (t : TileSet ps ιₜ) (s : Set X) :
-    ⋃ pt ∈ t.patch s, (pt : Set X) = ⋃ (i) (_ : (s ∩ t i).Nonempty), (t i : Set X) :=
-  t.union_subtype' _
+lemma union_patch' (t : ιₜ → PlacedTile ps) (s : Set X) :
+    ⋃ pt ∈ Set.range (patch t s), (pt : Set X) = ⋃ (i) (_ : (s ∩ t i).Nonempty), (t i : Set X) :=
+  union_restrict' t _
 
 /-- An equivalence between index subtypes for a patch of a patch and a corresponding patch taken
-directly from the original `TileSet`. -/
-def patchPatchEquiv (t : TileSet ps ιₜ) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
-    {i // (s₂ ∩ t.patch s₁ i).Nonempty} ≃ {i // (s₂ ∩ t i).Nonempty} where
+directly from the original family. -/
+def patchPatchEquiv (t : ιₜ → PlacedTile ps) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
+    {i // (s₂ ∩ patch t s₁ i).Nonempty} ≃ {i // (s₂ ∩ t i).Nonempty} where
   toFun i := ⟨↑↑i, by exact i.property⟩
   invFun i := ⟨⟨↑i, i.property.mono <| by gcongr⟩, i.property⟩
   left_inv := by simp [LeftInverse]
   right_inv := by simp [Function.RightInverse, LeftInverse]
 
-lemma patch_patch_reindex (t : TileSet ps ιₜ) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
-    (t.patch s₂).reindex (t.patchPatchEquiv h) = (t.patch s₁).patch s₂ :=
+lemma patch_patch_comp (t : ιₜ → PlacedTile ps) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
+    (patch t s₂) ∘ (patchPatchEquiv t h) = patch (patch t s₁) s₂ :=
   rfl
 
-lemma card_patch_le_of_subset (t : TileSet ps ιₜ) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
-    (t.patch s₂).card ≤ (t.patch s₁).card := by
-  rw [← card_reindex_of_equivLike _ (t.patchPatchEquiv h), t.patch_patch_reindex h]
-  exact card_patch_le _ _
+lemma cardTiles_patch_le_of_subset (t : ιₜ → PlacedTile ps) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
+    cardTiles (patch t s₂) ≤ cardTiles (patch t s₁) := by
+  rw [← cardTiles_comp_of_equivLike _ (patchPatchEquiv t h), patch_patch_comp t h]
+  exact cardTiles_patch_le _ _
 
-lemma card_patch_union (t : TileSet ps ιₜ) (s₁ s₂ : Set X) :
-    (t.patch (s₁ ∪ s₂)).card = (t.patch s₁).card ⊔ (t.patch s₂).card := by
+lemma cardTiles_patch_union (t : ιₜ → PlacedTile ps) (s₁ s₂ : Set X) :
+    cardTiles (patch t (s₁ ∪ s₂)) = cardTiles (patch t s₁) ⊔ cardTiles (patch t s₂) := by
   ext pt
   rw [TileSetCard.coe_sup, Pi.sup_apply]
   rcases Set.eq_empty_or_nonempty (s₁ ∩ pt) with h₁ | h₁
-  · rw [t.card_patch_apply_of_inter_eq_empty h₁]
+  · rw [cardTiles_patch_apply_of_inter_eq_empty t h₁]
     rcases Set.eq_empty_or_nonempty (s₂ ∩ pt) with h₂ | h₂
-    · rw [t.card_patch_apply_of_inter_eq_empty h₂]
+    · rw [cardTiles_patch_apply_of_inter_eq_empty t h₂]
       have h₁₂ : (s₁ ∪ s₂) ∩ pt = ∅ := by simp [Set.union_inter_distrib_right, h₁, h₂]
-      simp [t.card_patch_apply_of_inter_eq_empty h₁₂]
-    · rw [t.card_patch_apply_of_inter_nonempty h₂]
+      rw [cardTiles_patch_apply_of_inter_eq_empty t h₁₂]
+      simp
+    · rw [cardTiles_patch_apply_of_inter_nonempty t h₂]
       have h₁₂ : ((s₁ ∪ s₂) ∩ pt).Nonempty :=
         h₂.mono (Set.inter_subset_inter_left _ Set.subset_union_right)
-      simp [t.card_patch_apply_of_inter_nonempty h₁₂]
-  · rw [t.card_patch_apply_of_inter_nonempty h₁]
+      rw [cardTiles_patch_apply_of_inter_nonempty t h₁₂]
+      simp
+  · rw [cardTiles_patch_apply_of_inter_nonempty t h₁]
     rcases Set.eq_empty_or_nonempty (s₂ ∩ pt) with h₂ | h₂
-    · rw [t.card_patch_apply_of_inter_eq_empty h₂]
+    · rw [cardTiles_patch_apply_of_inter_eq_empty t h₂]
       have h₁₂ : ((s₁ ∪ s₂) ∩ pt).Nonempty :=
         h₁.mono (Set.inter_subset_inter_left _ Set.subset_union_left)
-      simp [t.card_patch_apply_of_inter_nonempty h₁₂]
-    · rw [t.card_patch_apply_of_inter_nonempty h₂]
+      rw [cardTiles_patch_apply_of_inter_nonempty t h₁₂]
+      simp
+    · rw [cardTiles_patch_apply_of_inter_nonempty t h₂]
       have h₁₂ : ((s₁ ∪ s₂) ∩ pt).Nonempty :=
         h₁.mono (Set.inter_subset_inter_left _ Set.subset_union_left)
-      simp [t.card_patch_apply_of_inter_nonempty h₁₂]
-
-end TileSet
+      rw [cardTiles_patch_apply_of_inter_nonempty t h₁₂]
+      simp
 
 namespace VarTileSetFunction
 
 /-- Converting a `VarTileSetFunction (Set X) ps α H` taking a set of points to that function applied
 to the patch generated by those points. -/
 def onPatch (f : VarTileSetFunction (Set X) ps α H) : VarTileSetFunction (Set X) ps α H :=
-  ⟨fun s t ↦ f s (t.patch s),
-   by simp [← TileSet.patch_reindex_subtypeEquiv],
-   fun {_} {_} _ _ hg ↦ by simp [← TileSet.smul_patch, reindex_eq, smul_eq, hg]⟩
+  ⟨fun s t ↦ f s (patch t s),
+   by
+     simp [← patch_comp_subtypeEquiv],
+   fun {_} {g} x t hg ↦ by
+     nth_rw 2 [← f.smul_eq _ _ hg]
+     simp [← smul_patch]⟩
 
 @[simp] lemma onPatch_apply (f : VarTileSetFunction (Set X) ps α H) (s : Set X)
-    (t : TileSet ps ιₜ) :
-    f.onPatch s t = f s (t.patch s) :=
+    (t : ιₜ → PlacedTile ps) :
+    f.onPatch s t = f s (patch t s) :=
   rfl
 
 variable (X ps H) in
@@ -310,13 +264,13 @@ lemma onPatch_ofLE (f : VarTileSetFunction (Set X) ps α H) {H' : Subgroup G} (h
 function applied to the patch generated by those points. -/
 def onPatchVar (f : VarTileSetFunction (Set X × Y) ps α H) :
     VarTileSetFunction (Set X × Y) ps α H :=
-  ⟨fun s t ↦ f s (t.patch s.1),
-   by simp [← TileSet.patch_reindex_subtypeEquiv],
-   fun {_} {_} _ _ hg ↦ by simp [← TileSet.smul_patch, reindex_eq, smul_eq, hg]⟩
+  ⟨fun s t ↦ f s (patch t s.1),
+   by simp [← patch_comp_subtypeEquiv],
+   fun {_} {_} _ _ hg ↦ by simp [← smul_patch, comp_eq, smul_eq, hg]⟩
 
 @[simp] lemma onPatchVar_apply (f : VarTileSetFunction (Set X × Y) ps α H) (s : Set X) (y : Y)
-    (t : TileSet ps ιₜ) :
-    f.onPatchVar (s, y) t = f (s, y) (t.patch s) :=
+    (t : ιₜ → PlacedTile ps) :
+    f.onPatchVar (s, y) t = f (s, y) (patch t s) :=
   rfl
 
 variable (X ps H) in
@@ -340,13 +294,11 @@ lemma onPatchVar_ofLE (f : VarTileSetFunction (Set X × Y) ps α H) {H' : Subgro
 
 end VarTileSetFunction
 
-namespace TileSet
-
 variable (G X ps) in
-@[simp] lemma onPatch_disjointOn :
-    (TileSet.DisjointOn (G := G) (X := X) (ps := ps)).onPatch = TileSet.DisjointOn := by
+@[simp] lemma onPatch_tilesDisjointOn :
+    (TilesDisjointOn (G := G) (X := X) (ps := ps)).onPatch = TilesDisjointOn := by
   ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, TileSet.disjointOn_iff, patch_apply]
+  simp only [VarTileSetFunction.onPatch_apply, tilesDisjointOn_iff, patch_apply]
   refine ⟨fun h i' j' hi'j' _ _ _ ↦ ?_, fun h i j hij _ _ _ ↦ ?_⟩
   · rcases Set.eq_empty_or_nonempty (t i' ∩ s) with hi'n | hi'n
     · simp_all
@@ -361,10 +313,10 @@ variable (G X ps) in
 
 variable (G X ps) in
 @[simp] lemma onPatch_finiteIntersectionsOn :
-    (TileSet.FiniteIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
-      TileSet.FiniteIntersectionsOn := by
+    (FiniteIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
+      FiniteIntersectionsOn := by
   ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, TileSet.finiteIntersectionsOn_iff, patch_apply]
+  simp only [VarTileSetFunction.onPatch_apply, finiteIntersectionsOn_iff, patch_apply]
   refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
   · refine ((h x hx).image Subtype.val).subset ?_
     convert Set.Subset.rfl using 1
@@ -379,10 +331,10 @@ variable (G X ps) in
 
 variable (G X ps) in
 @[simp] lemma onPatch_finiteDistinctIntersectionsOn :
-    (TileSet.FiniteDistinctIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
-      TileSet.FiniteDistinctIntersectionsOn := by
+    (FiniteDistinctIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
+      FiniteDistinctIntersectionsOn := by
   ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, TileSet.finiteDistinctIntersectionsOn_iff,
+  simp only [VarTileSetFunction.onPatch_apply, finiteDistinctIntersectionsOn_iff,
     mem_patch_iff]
   refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
   · convert h x hx using 3 with pt
@@ -399,7 +351,5 @@ variable (G X ps) in
     rintro -
     use x
     simp_all
-
-end TileSet
 
 end DiscreteTiling

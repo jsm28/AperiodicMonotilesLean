@@ -6,7 +6,7 @@ public import AM.Mathlib.Combinatorics.Tiling.Function
 public import AM.Mathlib.Combinatorics.Tiling.Isohedral
 public import AM.Mathlib.Combinatorics.Tiling.Patch
 public import AM.Mathlib.Combinatorics.Tiling.Periodic
-public import AM.Mathlib.Combinatorics.Tiling.TileSet
+public import AM.Mathlib.Combinatorics.Tiling.SymmetryGroup
 public import AM.Mathlib.Combinatorics.Tiling.TileSetCard
 public import AM.Mathlib.Combinatorics.Tiling.Tiling
 public import AM.Mathlib.Combinatorics.Tiling.Union

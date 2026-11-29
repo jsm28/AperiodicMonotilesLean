@@ -5,13 +5,15 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.TileSet
-public import Mathlib.SetTheory.Cardinal.Basic
+public import Mathlib.Combinatorics.Tiling.Tile
+public import Mathlib.SetTheory.Cardinal.Order
+
+import Mathlib.SetTheory.Cardinal.Basic
 
 /-!
 # Cardinality in tilings
 
-This file defines a type for the number of copies of each possible tile in a `TileSet`.
+This file defines a type for the number of copies of each possible tile in an indexed family
 
 ## Main definitions
 
@@ -41,9 +43,8 @@ variable {ιᵤ ιᵤ' : Type u} [EquivLike E ιᵤ' ιᵤ] [FunLike F ιᵤ' ι
 variable (ps) in
 /-- A `TileSetCard ps` associates a `Cardinal` to each `PlacedTile ps`. This is a separate
 definition rather than just using plain functions because of the action by `G`. The main
-definition used for tilings is `TileSet`, which uses indexed families; this definition is
-intended for use cases where it is convenient for `TileSet`s related by reindexing to be
-equal. -/
+type used for tilings that of indexed families; this definition is intended for use cases where it
+is convenient for families related by reindexing to be equal. -/
 @[ext] structure TileSetCard where
   /-- The number of each tile. Use the coercion to a function rather than using `tilesCard`
       directly. -/
@@ -106,51 +107,51 @@ lemma smul_apply (g : G) (t : TileSetCard ps) (pt : PlacedTile ps) : (g • t) p
 
 end TileSetCard
 
-namespace TileSet
-
-/-- The number of each tile in the `TileSet`. -/
-protected def card (t : TileSet ps ιₜ) : TileSetCard ps :=
+/-- The number of each tile in the family. -/
+def cardTiles (t : ιₜ → PlacedTile ps) : TileSetCard ps :=
   ⟨fun pt ↦ #(t ⁻¹' {pt})⟩
 
-lemma card_apply (t : TileSet ps ιₜ) (pt : PlacedTile ps) : t.card pt = #(t ⁻¹' {pt}) :=
+lemma cardTiles_apply (t : ιₜ → PlacedTile ps) (pt : PlacedTile ps) :
+    cardTiles t pt = #(t ⁻¹' {pt}) :=
   rfl
 
-lemma card_reindex_le_of_injective (t : TileSet ps ιᵤ) {f : ιᵤ' → ιᵤ} (hf : Injective f) :
-    (t.reindex f).card ≤ t.card := by
-  simp_rw [TileSetCard.le_def, card_apply, TileSet.coe_reindex, Set.preimage_comp]
+lemma cardTiles_comp_le_of_injective (t : ιᵤ → PlacedTile ps) {f : ιᵤ' → ιᵤ} (hf : Injective f) :
+    cardTiles (t ∘ f) ≤ cardTiles t := by
+  simp_rw [TileSetCard.le_def, cardTiles_apply, Set.preimage_comp]
   exact fun _ ↦ Cardinal.mk_preimage_of_injective _ _ hf
 
-lemma card_reindex_le_of_embeddingLike (t : TileSet ps ιᵤ) (f : F) : (t.reindex f).card ≤ t.card :=
-  t.card_reindex_le_of_injective (EmbeddingLike.injective f)
+lemma cardTiles_comp_le_of_embeddingLike (t : ιᵤ → PlacedTile ps) (f : F) :
+    cardTiles (t ∘ f) ≤ cardTiles t :=
+  cardTiles_comp_le_of_injective t (EmbeddingLike.injective f)
 
-lemma card_le_card_reindex_of_surjective (t : TileSet ps ιᵤ) {f : ιᵤ' → ιᵤ} (hf : Surjective f) :
-    t.card ≤ (t.reindex f).card := by
-  simp_rw [TileSetCard.le_def, card_apply, TileSet.coe_reindex, Set.preimage_comp]
+lemma cardTiles_le_cardTiles_comp_of_surjective (t : ιᵤ → PlacedTile ps) {f : ιᵤ' → ιᵤ}
+    (hf : Surjective f) : cardTiles t ≤ cardTiles (t ∘ f) := by
+  simp_rw [TileSetCard.le_def, cardTiles_apply, Set.preimage_comp]
   refine fun pt ↦ Cardinal.mk_preimage_of_subset_range _ _ ?_
   simp [Set.range_eq_univ.2 hf]
 
-lemma card_reindex_of_bijective (t : TileSet ps ιᵤ) {f : ιᵤ' → ιᵤ} (hf : Bijective f) :
-    (t.reindex f).card = t.card :=
-  le_antisymm (t.card_reindex_le_of_injective hf.injective)
-              (t.card_le_card_reindex_of_surjective hf.surjective)
+lemma cardTiles_comp_of_bijective (t : ιᵤ → PlacedTile ps) {f : ιᵤ' → ιᵤ} (hf : Bijective f) :
+    cardTiles (t ∘ f) = cardTiles t :=
+  le_antisymm (cardTiles_comp_le_of_injective t hf.injective)
+              (cardTiles_le_cardTiles_comp_of_surjective t hf.surjective)
 
-@[simp] lemma card_reindex_of_equivLike (t : TileSet ps ιᵤ) (f : E) : (t.reindex f).card = t.card :=
-  t.card_reindex_of_bijective (EquivLike.bijective f)
+@[simp] lemma cardTiles_comp_of_equivLike (t : ιᵤ → PlacedTile ps) (f : E) :
+    cardTiles (t ∘ f) = cardTiles t :=
+  cardTiles_comp_of_bijective t (EquivLike.bijective f)
 
-lemma card_eq_iff_exists_reindex_eq {t₁ : TileSet ps ιᵤ} {t₂ : TileSet ps ιᵤ'} :
-    t₁.card = t₂.card ↔ ∃ e : ιᵤ' ≃ ιᵤ, t₁.reindex e = t₂ := by
+lemma cardTiles_eq_iff_exists_comp_eq {t₁ : ιᵤ → PlacedTile ps} {t₂ : ιᵤ' → PlacedTile ps} :
+    cardTiles t₁ = cardTiles t₂ ↔ ∃ e : ιᵤ' ≃ ιᵤ, t₁ ∘ e = t₂ := by
   refine ⟨fun h ↦ ?_, ?_⟩
-  · simp_rw [TileSetCard.ext_iff, funext_iff, card_apply, Cardinal.eq] at h
+  · simp_rw [TileSetCard.ext_iff, funext_iff, cardTiles_apply, Cardinal.eq] at h
     refine ⟨Equiv.ofPreimageEquiv fun pt ↦ (h pt).some.symm, ?_⟩
-    simp_rw [TileSet.ext_iff, funext_iff, reindex_apply, Equiv.ofPreimageEquiv_map, implies_true]
+    simp_rw [funext_iff, comp_apply, Equiv.ofPreimageEquiv_map, implies_true]
   · rintro ⟨e, rfl⟩
-    rw [card_reindex_of_equivLike]
+    rw [cardTiles_comp_of_equivLike]
 
-lemma card_smul (g : G) (t : TileSet ps ιₜ) : (g • t).card = g • (t.card) := by
+lemma cardTiles_smul (g : G) (t : ιₜ → PlacedTile ps) : cardTiles (g • t) = g • (cardTiles t) := by
   refine TileSetCard.ext <| funext fun pt ↦ ?_
-  simp_rw [TileSetCard.smul_apply, card_apply, smul_coe, Set.preimage_comp, Set.preimage_smul,
+  have h : g • t = (g • ·) ∘ t := rfl
+  simp_rw [TileSetCard.smul_apply, cardTiles_apply, h, Set.preimage_comp, Set.preimage_smul,
     Set.smul_set_singleton]
-
-end TileSet
 
 end DiscreteTiling

@@ -5,11 +5,11 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Tiling
 public import AM.Mathlib.Combinatorics.Tiling.Isohedral
-public import Mathlib.Algebra.Order.Group.Basic
-public import Mathlib.LinearAlgebra.FreeModule.Int
+public import AM.Mathlib.Combinatorics.Tiling.Tiling
 public import Mathlib.GroupTheory.OrderOfElement
+
+import Mathlib.LinearAlgebra.FreeModule.Int
 
 /-!
 # Periodic tilings and aperiodic protosets
@@ -28,10 +28,10 @@ admits a tiling but not a weakly periodic tiling.
 
 ## Main definitions
 
-* `t.StronglyPeriodic`: A `TileSetFunction` for the property of `t` being strongly
+* `StronglyPeriodic`: A `TileSetFunction` for the property of a family of tiles being strongly
 periodic.
 
-* `t.WeaklyPeriodic n`: A `TileSetFunction` for the property of `t` being weakly
+* `WeaklyPeriodic n`: A `TileSetFunction` for the property of a family of tiles being weakly
 `n`-periodic.
 
 * `Protoset.WeaklyAperiodic`: The property of a protoset being weakly aperiodic.
@@ -58,12 +58,11 @@ open scoped Cardinal Nat Pointwise
 
 variable {G X ιₚ ιₜ : Type*} [Group G] [MulAction G X] {ps : Protoset G X ιₚ}
 
-namespace TileSet
-
-/-- Whether a `TileSet` is strongly periodic: that is, whether its symmetry group has only
+/-- Whether a family of tiles is strongly periodic: that is, whether its symmetry group has only
 finitely many orbits of points of `X` under its action. -/
 def StronglyPeriodic : TileSetFunction ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (t : TileSet ps ιₜ) ↦ Finite <| MulAction.orbitRel.Quotient t.symmetryGroup X,
+  ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦
+     Finite <| MulAction.orbitRel.Quotient (symmetryGroup G t) X,
    by
      refine fun {ιₜ ιₜ'} (f t) ↦ ?_
      simp only [eq_iff_iff]
@@ -84,40 +83,40 @@ def StronglyPeriodic : TileSetFunction ps Prop ⊤ :=
        simp only [Subgroup.mk_smul] at ha'
        exact ⟨g * a * g⁻¹, ha, by simp [mul_smul, ha']⟩⟩
 
-lemma stronglyPeriodic_iff {t : TileSet ps ιₜ} :
-    t.StronglyPeriodic ↔ Finite (MulAction.orbitRel.Quotient t.symmetryGroup X) :=
+lemma stronglyPeriodic_iff {t : ιₜ → PlacedTile ps} :
+    StronglyPeriodic t ↔ Finite (MulAction.orbitRel.Quotient (symmetryGroup G t) X) :=
   Iff.rfl
 
-lemma stronglyPeriodic_of_finite_quotient_of_index_ne_zero {t : TileSet ps ιₜ}
-    [Finite <| MulAction.orbitRel.Quotient G X] (hi : t.symmetryGroup.index ≠ 0) :
-    t.StronglyPeriodic :=
+lemma stronglyPeriodic_of_finite_quotient_of_index_ne_zero {t : ιₜ → PlacedTile ps}
+    [Finite <| MulAction.orbitRel.Quotient G X] (hi : (symmetryGroup G t).index ≠ 0) :
+    StronglyPeriodic t :=
   Subgroup.finite_quotient_of_finite_quotient_of_index_ne_zero hi
 
-lemma stronglyPeriodic_of_pretransitive_of_index_ne_zero {t : TileSet ps ιₜ}
-    [MulAction.IsPretransitive G X] (hi : t.symmetryGroup.index ≠ 0) :
-    t.StronglyPeriodic :=
+lemma stronglyPeriodic_of_pretransitive_of_index_ne_zero {t : ιₜ → PlacedTile ps}
+    [MulAction.IsPretransitive G X] (hi : (symmetryGroup G t).index ≠ 0) :
+    StronglyPeriodic t :=
   Subgroup.finite_quotient_of_pretransitive_of_index_ne_zero hi
 
-lemma StronglyPeriodic.finite_quotient {t : TileSet ps ιₜ} (h : t.StronglyPeriodic) :
+lemma StronglyPeriodic.finite_quotient {t : ιₜ → PlacedTile ps} (h : StronglyPeriodic t) :
     Finite <| MulAction.orbitRel.Quotient G X := by
-  rw [stronglyPeriodic_iff, (MulAction.equivSubgroupOrbits X t.symmetryGroup).finite_iff] at h
+  rw [stronglyPeriodic_iff, (MulAction.equivSubgroupOrbits X (symmetryGroup G t)).finite_iff] at h
   by_contra hi
   revert h
   rw [imp_false]
   rw [not_finite_iff_infinite] at hi ⊢
   suffices ∀ ω : MulAction.orbitRel.Quotient G X, Nonempty
-      (MulAction.orbitRel.Quotient t.symmetryGroup (MulAction.orbitRel.Quotient.orbit ω)) by
+      (MulAction.orbitRel.Quotient (symmetryGroup G t) (MulAction.orbitRel.Quotient.orbit ω)) by
     infer_instance
   intro ω
   rw [nonempty_quotient_iff]
   simpa using! ω.nonempty_orbit
 
-lemma StronglyPeriodic.index_ne_zero_of_free [Nonempty X] {t : TileSet ps ιₜ}
-    (h : t.StronglyPeriodic) {H : Subgroup G} [IsCancelSMul H X] (hi : H.index ≠ 0) :
-    t.symmetryGroup.index ≠ 0 := by
+lemma StronglyPeriodic.index_ne_zero_of_free [Nonempty X] {t : ιₜ → PlacedTile ps}
+    (h : StronglyPeriodic t) {H : Subgroup G} [IsCancelSMul H X] (hi : H.index ≠ 0) :
+    (symmetryGroup G t).index ≠ 0 := by
   rw [stronglyPeriodic_iff] at h
-  have hr : H.relIndex t.symmetryGroup ≠ 0 := mt Subgroup.index_eq_zero_of_relIndex_eq_zero hi
-  suffices t.symmetryGroup.relIndex H ≠ 0 by
+  have hr : H.relIndex (symmetryGroup G t) ≠ 0 := mt Subgroup.index_eq_zero_of_relIndex_eq_zero hi
+  suffices (symmetryGroup G t).relIndex H ≠ 0 by
     rw [← Subgroup.relIndex_top_right] at hi ⊢
     exact Subgroup.relIndex_ne_zero_trans this hi
   rw [Subgroup.relIndex] at hr ⊢
@@ -146,11 +145,11 @@ lemma StronglyPeriodic.index_ne_zero_of_free [Nonempty X] {t : TileSet ps ιₜ}
   rw [(MulAction.equivSubgroupOrbitsQuotientGroup y _).infinite_iff]
   exact h0
 
-lemma StronglyPeriodic.finite_quotient_tilePoint {t : TileSet ps ιₜ} (h : t.StronglyPeriodic)
-    (hf : t.FiniteDistinctIntersections) :
-    Finite (MulAction.orbitRel.Quotient t.symmetryGroup
+lemma StronglyPeriodic.finite_quotient_tilePoint {t : ιₜ → PlacedTile ps} (h : StronglyPeriodic t)
+    (hf : FiniteDistinctIntersections t) :
+    Finite (MulAction.orbitRel.Quotient (symmetryGroup G t)
       {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}) := by
-  rw [← Set.finite_univ_iff, ← Set.preimage_univ (f := t.quotientPointOfquotientTilePoint),
+  rw [← Set.finite_univ_iff, ← Set.preimage_univ (f := quotientPointOfquotientTilePoint t),
     ← Set.biUnion_preimage_singleton]
   rw [stronglyPeriodic_iff] at h
   refine Finite.Set.finite_biUnion _ _ fun x _ ↦ ?_
@@ -159,67 +158,68 @@ lemma StronglyPeriodic.finite_quotient_tilePoint {t : TileSet ps ιₜ} (h : t.S
     exact finite_preimage_quotientPointOfquotientTilePoint x
       (FiniteDistinctIntersections.finiteDistinctIntersectionsOn {x} hf)
 
-lemma stronglyPeriodic_of_finite_quotient_tilePoint {t : TileSet ps ιₜ}
-    (hf : Finite (MulAction.orbitRel.Quotient t.symmetryGroup
+lemma stronglyPeriodic_of_finite_quotient_tilePoint {t : ιₜ → PlacedTile ps}
+    (hf : Finite (MulAction.orbitRel.Quotient (symmetryGroup G t)
       {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}))
-    (hu : t.UnionEqUniv) : t.StronglyPeriodic := by
+    (hu : UnionEqUniv t) : StronglyPeriodic t := by
   rw [stronglyPeriodic_iff]
   rw [← Set.finite_univ_iff] at hf ⊢
-  exact Set.Finite.of_surjOn t.quotientPointOfquotientTilePoint
+  exact Set.Finite.of_surjOn (quotientPointOfquotientTilePoint t)
     (Set.surjOn_univ.2 (surjective_quotientPointOfquotientTilePoint hu)) hf
 
-lemma stronglyPeriodic_of_isohedralNumber_lt_aleph0 {t : TileSet ps ιₜ} (h : t.isohedralNumber < ℵ₀)
-    (hf : ∀ i, (t i : Set X).Finite) (hu : t.UnionEqUniv) : t.StronglyPeriodic :=
+lemma stronglyPeriodic_of_isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps}
+    (h : isohedralNumber t < ℵ₀) (hf : ∀ i, (t i : Set X).Finite) (hu : UnionEqUniv t) :
+    StronglyPeriodic t :=
   stronglyPeriodic_of_finite_quotient_tilePoint
     (finite_quotient_tilePoint_of_isohedralNumber_lt_aleph0 h hf) hu
 
-lemma StronglyPeriodic.isohedralNumber_lt_aleph0 {t : TileSet ps ιₜ} (h : t.StronglyPeriodic)
-    (hf : t.FiniteDistinctIntersections) (hn : ∀ i, (t i : Set X).Nonempty) :
-    t.isohedralNumber < ℵ₀ :=
+lemma StronglyPeriodic.isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps} (h : StronglyPeriodic t)
+    (hf : FiniteDistinctIntersections t) (hn : ∀ i, (t i : Set X).Nonempty) :
+    isohedralNumber t < ℵ₀ :=
   isohedralNumber_lt_aleph0_of_finite_quotient_tilePoint
     (StronglyPeriodic.finite_quotient_tilePoint h hf) hn
 
-lemma stronglyPeriodic_iff_isohedralNumber_lt_aleph0 {t : TileSet ps ιₜ} (ht : t.IsTiling)
+lemma stronglyPeriodic_iff_isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps} (ht : IsTiling t)
     (hf : ∀ i, (t i : Set X).Finite) (hn : ∀ i, (t i : Set X).Nonempty) :
-    t.StronglyPeriodic ↔ t.isohedralNumber < ℵ₀ :=
+    StronglyPeriodic t ↔ isohedralNumber t < ℵ₀ :=
   ⟨fun h ↦ StronglyPeriodic.isohedralNumber_lt_aleph0 h
     (IsTiling.finiteDistinctIntersections ht) hn,
    fun h ↦ stronglyPeriodic_of_isohedralNumber_lt_aleph0 h hf (IsTiling.unionEqUniv ht)⟩
 
-/-- Whether a `TileSet` is `n`-weakly periodic: that is, whether its symmetry group has a `ℤ^n`
-subgroup. -/
+/-- Whether a family of tiles is `n`-weakly periodic: that is, whether its symmetry group has a
+`ℤ^n` subgroup. -/
 def WeaklyPeriodic (n : ℕ) : TileSetFunction ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (t : TileSet ps ιₜ) ↦
-     ∃ f : (Fin n → Multiplicative ℤ) →* t.symmetryGroup, Injective f,
+  ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦
+     ∃ f : (Fin n → Multiplicative ℤ) →* symmetryGroup G t, Injective f,
    by
      refine fun {ιₜ ιₜ'} (e t) ↦ ?_
      simp only [eq_iff_iff]
      refine ⟨fun ⟨f, hf⟩ ↦ ?_, fun ⟨f, hf⟩ ↦ ?_⟩
-     · refine ⟨(MulEquiv.subgroupCongr (t.symmetryGroup_reindex e.symm)).toMonoidHom.comp f, ?_⟩
+     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e.symm)).toMonoidHom.comp f, ?_⟩
        simpa [Injective] using hf
-     · refine ⟨(MulEquiv.subgroupCongr (t.symmetryGroup_reindex e.symm).symm).toMonoidHom.comp f,
+     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e.symm).symm).toMonoidHom.comp f,
                ?_⟩
        simpa [Injective] using hf,
    by
      refine fun {ιₜ g} (t _) ↦ ?_
      simp only [eq_iff_iff]
      refine ⟨fun ⟨f, hf⟩ ↦ ?_, fun ⟨f, hf⟩ ↦ ?_⟩
-     · refine ⟨((MulEquiv.subgroupCongr (t.symmetryGroup_smul g)).trans
+     · refine ⟨((MulEquiv.subgroupCongr (symmetryGroup_smul t g)).trans
          (Subgroup.equivSMul _ _).symm).toMonoidHom.comp f, ?_⟩
        simpa [Injective] using hf
      · refine ⟨((Subgroup.equivSMul _ _).trans
-         (MulEquiv.subgroupCongr (t.symmetryGroup_smul g).symm)).toMonoidHom.comp f, ?_⟩
+         (MulEquiv.subgroupCongr (symmetryGroup_smul t g).symm)).toMonoidHom.comp f, ?_⟩
        simpa [Injective] using hf⟩
 
-lemma weaklyPeriodic_iff {n : ℕ} {t : TileSet ps ιₜ} :
-    t.WeaklyPeriodic n ↔ ∃ f : (Fin n → Multiplicative ℤ) →* t.symmetryGroup, Injective f :=
+lemma weaklyPeriodic_iff {n : ℕ} {t : ιₜ → PlacedTile ps} :
+    WeaklyPeriodic n t ↔ ∃ f : (Fin n → Multiplicative ℤ) →* symmetryGroup G t, Injective f :=
   Iff.rfl
 
-lemma weaklyPeriodic_zero (t : TileSet ps ιₜ) : t.WeaklyPeriodic 0 :=
+lemma weaklyPeriodic_zero (t : ιₜ → PlacedTile ps) : WeaklyPeriodic 0 t :=
   ⟨1, injective_of_subsingleton _⟩
 
-lemma weaklyPeriodic_one_iff {t : TileSet ps ιₜ} :
-    t.WeaklyPeriodic 1 ↔ ∃ g ∈ t.symmetryGroup, ¬IsOfFinOrder g := by
+lemma weaklyPeriodic_one_iff {t : ιₜ → PlacedTile ps} :
+    WeaklyPeriodic 1 t ↔ ∃ g ∈ symmetryGroup G t, ¬IsOfFinOrder g := by
   rw [weaklyPeriodic_iff]
   refine ⟨fun ⟨f, hf⟩ ↦ ?_, fun ⟨g, hg, ho⟩ ↦ ?_⟩
   · refine ⟨f (fun _ ↦ Multiplicative.ofAdd 1), (f (fun _ ↦ Multiplicative.ofAdd 1)).property, ?_⟩
@@ -229,7 +229,7 @@ lemma weaklyPeriodic_one_iff {t : TileSet ps ιₜ} :
     simp_rw [← SubgroupClass.coe_zpow, ← map_zpow, ← Subtype.ext_iff, hf.eq_iff, funext_iff,
       Pi.pow_apply, forall_const, ← ofAdd_zsmul] at h
     simpa using h
-  · refine ⟨(zpowersHom (t.symmetryGroup) ⟨g, hg⟩).comp (Pi.evalMonoidHom _ 0), ?_⟩
+  · refine ⟨(zpowersHom (symmetryGroup G t) ⟨g, hg⟩).comp (Pi.evalMonoidHom _ 0), ?_⟩
     rw [← injective_zpow_iff_not_isOfFinOrder] at ho
     simp only [Injective, MonoidHom.coe_comp, comp_apply, Pi.evalMonoidHom_apply,
       zpowersHom_apply, Subtype.ext_iff, SubgroupClass.coe_zpow]
@@ -237,30 +237,31 @@ lemma weaklyPeriodic_one_iff {t : TileSet ps ιₜ} :
     have h' := ho h
     simpa [funext_iff_of_subsingleton] using h'
 
-lemma weaklyPeriodic_of_le {t : TileSet ps ιₜ} {m n : ℕ} (h : t.WeaklyPeriodic n) (hle : m ≤ n) :
-    t.WeaklyPeriodic m := by
+lemma weaklyPeriodic_of_le {t : ιₜ → PlacedTile ps} {m n : ℕ} (h : WeaklyPeriodic n t)
+    (hle : m ≤ n) : WeaklyPeriodic m t := by
   rcases h with ⟨f, hf⟩
   exact ⟨f.comp (ExtendByOne.hom (Multiplicative ℤ) (Fin.castLE hle)),
          hf.comp (extend_injective (Fin.strictMono_castLE hle).injective _)⟩
 
-lemma weaklyPeriodic_iff_of_relIndex_ne_zero {n : ℕ} {t : TileSet ps ιₜ} {H : Subgroup G}
-    (hi : H.relIndex t.symmetryGroup ≠ 0) :
-    t.WeaklyPeriodic n ↔
-      ∃ f : (Fin n → Multiplicative ℤ) →* (H ⊓ t.symmetryGroup : Subgroup G), Injective f := by
+lemma weaklyPeriodic_iff_of_relIndex_ne_zero {n : ℕ} {t : ιₜ → PlacedTile ps} {H : Subgroup G}
+    (hi : H.relIndex (symmetryGroup G t) ≠ 0) :
+    WeaklyPeriodic n t ↔
+      ∃ f : (Fin n → Multiplicative ℤ) →* (H ⊓ symmetryGroup G t : Subgroup G), Injective f := by
   refine ⟨fun ⟨f, hf⟩ ↦ ?_,
     fun ⟨f, hf⟩ ↦ ⟨(Subgroup.inclusion inf_le_right).comp f, fun x y hxy ↦ hf (by simpa using hxy)⟩⟩
   let f' : (Fin n → Multiplicative ℤ) →* (Fin n → Multiplicative ℤ) :=
-    powMonoidHom (H.relIndex t.symmetryGroup)!
+    powMonoidHom (H.relIndex (symmetryGroup G t))!
   have hf' : Injective f' := by
     intro x₁ x₂ he
     simp only [powMonoidHom_apply, f'] at he
     ext i
-    suffices (x₁ i) ^ (H.relIndex t.symmetryGroup)! = (x₂ i) ^ (H.relIndex t.symmetryGroup)! by
+    suffices (x₁ i) ^ (H.relIndex (symmetryGroup G t))! =
+        (x₂ i) ^ (H.relIndex (symmetryGroup G t))! by
       rwa [← zpow_natCast, ← zpow_natCast, zpow_left_inj (mod_cast (Nat.factorial_ne_zero _))]
         at this
     simp_rw [← Pi.pow_apply, he]
   have h : ∀ x : Fin n → Multiplicative ℤ,
-      (((Subgroup.subtype _).comp f).comp f') x ∈ H ⊓ t.symmetryGroup := by
+      (((Subgroup.subtype _).comp f).comp f') x ∈ H ⊓ symmetryGroup G t := by
     simp only [MonoidHom.coe_comp, Subgroup.coe_subtype, comp_apply, f', powMonoidHom_apply,
       map_pow, SubmonoidClass.coe_pow]
     exact fun x ↦ Subgroup.pow_mem_of_relIndex_ne_zero_of_dvd hi (SetLike.coe_mem _)
@@ -269,18 +270,18 @@ lemma weaklyPeriodic_iff_of_relIndex_ne_zero {n : ℕ} {t : TileSet ps ιₜ} {H
   simp only [MonoidHom.injective_codRestrict, MonoidHom.coe_comp, Subgroup.coe_subtype]
   exact (Subtype.val_injective.comp hf).comp hf'
 
-lemma weaklyPeriodic_iff_of_index_ne_zero {n : ℕ} {t : TileSet ps ιₜ} {H : Subgroup G}
+lemma weaklyPeriodic_iff_of_index_ne_zero {n : ℕ} {t : ιₜ → PlacedTile ps} {H : Subgroup G}
     (hi : H.index ≠ 0) :
-    t.WeaklyPeriodic n ↔
-      ∃ f : (Fin n → Multiplicative ℤ) →* (H ⊓ t.symmetryGroup : Subgroup G), Injective f :=
+    WeaklyPeriodic n t ↔
+      ∃ f : (Fin n → Multiplicative ℤ) →* (H ⊓ symmetryGroup G t : Subgroup G), Injective f :=
   weaklyPeriodic_iff_of_relIndex_ne_zero (mt Subgroup.index_eq_zero_of_relIndex_eq_zero hi)
 
 /-- In a space with a ℤ^n subgroup of finite index, where `X` has finite quotient by the action
-of `G`, a weakly `n`-periodic `TileSet` is strongly periodic. -/
+of `G`, a weakly `n`-periodic family of tiles is strongly periodic. -/
 lemma WeaklyPeriodic.stronglyPeriodic_of_finite_quotient_of_equiv_of_index_ne_zero {n : ℕ}
-    {t : TileSet ps ιₜ} (h : t.WeaklyPeriodic n) [Finite <| MulAction.orbitRel.Quotient G X]
+    {t : ιₜ → PlacedTile ps} (h : WeaklyPeriodic n t) [Finite <| MulAction.orbitRel.Quotient G X]
     {H : Subgroup G} (e : H ≃* (Fin n → Multiplicative ℤ)) (hi : H.index ≠ 0) :
-    t.StronglyPeriodic := by
+    StronglyPeriodic t := by
   refine stronglyPeriodic_of_finite_quotient_of_index_ne_zero ?_
   rw [weaklyPeriodic_iff_of_index_ne_zero hi] at h
   rcases h with ⟨f, hf⟩
@@ -297,25 +298,26 @@ lemma WeaklyPeriodic.stronglyPeriodic_of_finite_quotient_of_equiv_of_index_ne_ze
   rw [Subgroup.relIndex, ← Subgroup.index_comap_of_surjective _ he',
       Int.subgroup_index_ne_zero_iff]
   exact ⟨((((MulEquiv.subgroupCongr
-    (((Subgroup.map (H ⊓ t.symmetryGroup).subtype f.range).subgroupOf H).map_equiv_eq_comap_symm
+    (((Subgroup.map (H ⊓ symmetryGroup G t).subtype f.range).subgroupOf H).map_equiv_eq_comap_symm
       e).symm).trans (Subgroup.equivMapOfInjective _ _ e.injective).symm).trans
     (Subgroup.subgroupOfEquivOfLe ((Subgroup.map_subtype_le _).trans inf_le_left))).trans
     (Subgroup.equivMapOfInjective _ _ (Subgroup.subtype_injective _)).symm).trans f'⟩
 
 /-- In a space with a ℤ^n subgroup of finite index, where `G` acts transitively on `X`, a weakly
-`n`-periodic `TileSet` is strongly periodic. -/
+`n`-periodic family of tiles is strongly periodic. -/
 lemma WeaklyPeriodic.stronglyPeriodic_of_pretransitive_of_equiv_of_index_ne_zero {n : ℕ}
-    {t : TileSet ps ιₜ} (h : t.WeaklyPeriodic n) [MulAction.IsPretransitive G X] {H : Subgroup G}
-    (e : H ≃* (Fin n → Multiplicative ℤ)) (hi : H.index ≠ 0) : t.StronglyPeriodic := by
+    {t : ιₜ → PlacedTile ps} (h : WeaklyPeriodic n t) [MulAction.IsPretransitive G X]
+    {H : Subgroup G} (e : H ≃* (Fin n → Multiplicative ℤ)) (hi : H.index ≠ 0) :
+    StronglyPeriodic t := by
   have : Subsingleton <| MulAction.orbitRel.Quotient G X :=
     (MulAction.pretransitive_iff_subsingleton_quotient _ _).1 inferInstance
   exact WeaklyPeriodic.stronglyPeriodic_of_finite_quotient_of_equiv_of_index_ne_zero h e hi
 
-/-- In a space with a ℤ^n subgroup of finite index acting freely, a strongly periodic `TileSet`
-is weakly `n`-periodic. -/
-lemma StronglyPeriodic.weaklyPeriodic_of_equiv_of_free [Nonempty X] {n : ℕ} {t : TileSet ps ιₜ}
-    (h : t.StronglyPeriodic) {H : Subgroup G} (e : H ≃* (Fin n → Multiplicative ℤ))
-    [IsCancelSMul H X] (hi : H.index ≠ 0) : t.WeaklyPeriodic n := by
+/-- In a space with a ℤ^n subgroup of finite index acting freely, a strongly periodic family of
+tiles is weakly `n`-periodic. -/
+lemma StronglyPeriodic.weaklyPeriodic_of_equiv_of_free [Nonempty X] {n : ℕ} {t : ιₜ → PlacedTile ps}
+    (h : StronglyPeriodic t) {H : Subgroup G} (e : H ≃* (Fin n → Multiplicative ℤ))
+    [IsCancelSMul H X] (hi : H.index ≠ 0) : WeaklyPeriodic n t := by
   let e' : (Fin n → Multiplicative ℤ) →* H := ↑e.symm
   have he' : Surjective e' := e.symm.surjective
   have hsi := Subgroup.index_inf_ne_zero (StronglyPeriodic.index_ne_zero_of_free h hi) hi
@@ -323,50 +325,49 @@ lemma StronglyPeriodic.weaklyPeriodic_of_equiv_of_free [Nonempty X] {n : ℕ} {t
       Subgroup.relIndex_top_right, and_iff_left hi, inf_top_eq, Subgroup.relIndex,
       ← Subgroup.index_comap_of_surjective _ he', Int.subgroup_index_ne_zero_iff] at hsi
   rcases hsi with ⟨f⟩
-  let f₁ : (Fin n → Multiplicative ℤ) ≃* (t.symmetryGroup ⊓ H : Subgroup G) :=
+  let f₁ : (Fin n → Multiplicative ℤ) ≃* (symmetryGroup G t ⊓ H : Subgroup G) :=
     (((f.symm.trans
     (MulEquiv.subgroupCongr (Subgroup.map_equiv_eq_comap_symm _ _).symm)).trans
     (Subgroup.equivMapOfInjective _ _ e.injective).symm).trans
     (MulEquiv.subgroupCongr (Subgroup.inf_subgroupOf_right _ _).symm)).trans
     (Subgroup.subgroupOfEquivOfLe inf_le_right)
-  let f₂ : (Fin n → Multiplicative ℤ) →* (t.symmetryGroup ⊓ H : Subgroup G) := ↑f₁
+  let f₂ : (Fin n → Multiplicative ℤ) →* (symmetryGroup G t ⊓ H : Subgroup G) := ↑f₁
   have hf₂ : Injective f₂ := f₁.injective
-  let f₃ : (t.symmetryGroup ⊓ H : Subgroup G) →* t.symmetryGroup := Subgroup.inclusion inf_le_left
+  let f₃ : (symmetryGroup G t ⊓ H : Subgroup G) →* symmetryGroup G t :=
+    Subgroup.inclusion inf_le_left
   have hf₃ : Injective f₃ := Subgroup.inclusion_injective _
   exact ⟨f₃.comp f₂, hf₃.comp hf₂⟩
-
-end TileSet
 
 namespace Protoset
 
 variable {H : Subgroup G}
 
 variable (ιₜ) in
-/-- Whether `ps` is weakly aperiodic (for `TileSet ps ιₜ` that satisfy the property `p`); that is,
-whether it has such a `TileSet`, but none is strongly periodic. -/
+/-- Whether `ps` is weakly aperiodic (for `ιₜ → PlacedTile ps` that satisfy the property `p`); that
+is, whether it has such a family of tiles, but none is strongly periodic. -/
 def WeaklyAperiodic (p : TileSetFunction ps Prop H) : Prop :=
-  (∃ t : TileSet ps ιₜ, p t) ∧ ∀ t : TileSet ps ιₜ, p t → ¬ t.StronglyPeriodic
+  (∃ t : ιₜ → PlacedTile ps, p t) ∧ ∀ t : ιₜ → PlacedTile ps, p t → ¬ StronglyPeriodic t
 
 variable (ιₜ) in
-/-- Whether `ps` is strongly aperiodic (for `TileSet ps ιₜ` that satisfy the property `p`); that
-is, whether it has such a `TileSet`, but none is weakly periodic. -/
+/-- Whether `ps` is strongly aperiodic (for `ιₜ → PlacedTile ps` that satisfy the property `p`);
+that is, whether it has such a family of tiles, but none is weakly periodic. -/
 def StronglyAperiodic (p : TileSetFunction ps Prop H) : Prop :=
-  (∃ t : TileSet ps ιₜ, p t) ∧ ∀ t : TileSet ps ιₜ, p t → ¬ t.WeaklyPeriodic 1
+  (∃ t : ιₜ → PlacedTile ps, p t) ∧ ∀ t : ιₜ → PlacedTile ps, p t → ¬ WeaklyPeriodic 1 t
 
 lemma WeaklyAperiodic.aleph0_le_isohedralNumber {p : TileSetFunction ps Prop H}
     (h : ps.WeaklyAperiodic ιₜ p) (hf : ∀ i, (ps i : Set X).Finite)
-    (hu : ∀ t : TileSet ps ιₜ, p t → t.UnionEqUniv) : ℵ₀ ≤ ps.isohedralNumber ιₜ p := by
+    (hu : ∀ t : ιₜ → PlacedTile ps, p t → UnionEqUniv t) : ℵ₀ ≤ ps.isohedralNumber ιₜ p := by
   rw [le_isohedralNumber_iff Cardinal.aleph0_ne_zero]
   rcases h with ⟨he, hnp⟩
   refine ⟨he, fun t hpt ↦ ?_⟩
   by_contra hi
   rw [not_le] at hi
-  refine hnp t hpt (TileSet.stronglyPeriodic_of_isohedralNumber_lt_aleph0 hi
-    (t.finite_apply_of_forall_finite hf) (hu t hpt))
+  refine hnp t hpt (stronglyPeriodic_of_isohedralNumber_lt_aleph0 hi
+    (fun i ↦ by rw [PlacedTile.coe_finite_iff]; exact hf _) (hu t hpt))
 
 lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : TileSetFunction ps Prop H}
     (h : ℵ₀ ≤ ps.isohedralNumber ιₜ p)
-    (hf : ∀ t : TileSet ps ιₜ, p t → t.FiniteDistinctIntersections)
+    (hf : ∀ t : ιₜ → PlacedTile ps, p t → FiniteDistinctIntersections t)
     (hn : ∀ i, (ps i : Set X).Nonempty) : ps.WeaklyAperiodic ιₜ p := by
   rw [le_isohedralNumber_iff Cardinal.aleph0_ne_zero] at h
   rcases h with ⟨he, hnp⟩
@@ -374,15 +375,15 @@ lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : TileSetFunction ps Prop 
   have hi := hnp t hpt
   revert hi
   rw [← Not, not_le]
-  refine TileSet.StronglyPeriodic.isohedralNumber_lt_aleph0 hp (hf t hpt)
-    (t.nonempty_apply_of_forall_nonempty hn)
+  refine StronglyPeriodic.isohedralNumber_lt_aleph0 hp (hf t hpt)
+    (fun i ↦ by rw [PlacedTile.coe_nonempty_iff]; exact hn _)
 
 lemma weaklyAperiodic_iff_aleph0_le_isohedralNumber {p : TileSetFunction ps Prop H}
-    (ht : ∀ t : TileSet ps ιₜ, p t → t.IsTiling) (hf : ∀ i, (ps i : Set X).Finite)
+    (ht : ∀ t : ιₜ → PlacedTile ps, p t → IsTiling t) (hf : ∀ i, (ps i : Set X).Finite)
     (hn : ∀ i, (ps i : Set X).Nonempty) : ps.WeaklyAperiodic ιₜ p ↔ ℵ₀ ≤ ps.isohedralNumber ιₜ p :=
-  ⟨fun h ↦ h.aleph0_le_isohedralNumber hf fun t hpt ↦ TileSet.IsTiling.unionEqUniv (ht t hpt),
+  ⟨fun h ↦ h.aleph0_le_isohedralNumber hf fun t hpt ↦ IsTiling.unionEqUniv (ht t hpt),
    fun h ↦ weaklyAperiodic_of_aleph0_le_isohedralNumber h
-     (fun t hpt ↦ TileSet.IsTiling.finiteDistinctIntersections (ht t hpt)) hn⟩
+     (fun t hpt ↦ IsTiling.finiteDistinctIntersections (ht t hpt)) hn⟩
 
 end Protoset
 

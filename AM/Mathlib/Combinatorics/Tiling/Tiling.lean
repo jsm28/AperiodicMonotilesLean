@@ -15,9 +15,9 @@ This file defines when tiles in a discrete context make a tiling of the whole sp
 
 ## Main definitions
 
-* `t.IsTilingOf s`: A `VarTileSetFunction` for whether `t` is a tiling of the set `s`.
+* `IsTilingOf s`: A `VarTileSetFunction` for whether a family is a tiling of the set `s`.
 
-* `t.IsTiling`: A `TileSetFunction` for whether `t` is a tiling of `X`.
+* `IsTiling`: A `TileSetFunction` for whether a family is a tiling of `X`.
 
 ## References
 
@@ -37,88 +37,82 @@ open scoped Pointwise
 variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ : Type*}
 
-namespace TileSet
-
 /-- Whether `t` is a tiling of the set `s`. -/
 def IsTilingOf : VarTileSetFunction (Set X) ps Prop ⊤ :=
-  (TileSet.Disjoint.toVarTileSetFunction (Set X)).comp₂ UnionEq (· ∧ ·)
+  (TilesDisjoint.toVarTileSetFunction (Set X)).comp₂ UnionEq (· ∧ ·)
 
-lemma isTilingOf_iff {t : TileSet ps ιₜ} {s : Set X} : t.IsTilingOf s ↔
+lemma isTilingOf_iff {t : ιₜ → PlacedTile ps} {s : Set X} : IsTilingOf s t ↔
     (Pairwise fun i j ↦ Disjoint (t i : Set X) (t j)) ∧ (⋃ i, (t i : Set X)) = s :=
   Iff.rfl
 
-lemma isTilingOf_iff' {t : TileSet ps ιₜ} {s : Set X} : t.IsTilingOf s ↔
-    t.Disjoint ∧ t.UnionEq s :=
+lemma isTilingOf_iff' {t : ιₜ → PlacedTile ps} {s : Set X} : IsTilingOf s t ↔
+    TilesDisjoint t ∧ UnionEq s t :=
   Iff.rfl
 
-lemma IsTilingOf.disjoint {t : TileSet ps ιₜ} {s : Set X} (h : t.IsTilingOf s) :
-    t.Disjoint :=
+lemma IsTilingOf.tilesDisjoint {t : ιₜ → PlacedTile ps} {s : Set X} (h : IsTilingOf s t) :
+    TilesDisjoint t :=
   And.left h
 
-lemma IsTilingOf.unionEq {t : TileSet ps ιₜ} {s : Set X} (h : t.IsTilingOf s) :
-    t.UnionEq s :=
+lemma IsTilingOf.unionEq {t : ιₜ → PlacedTile ps} {s : Set X} (h : IsTilingOf s t) :
+    UnionEq s t :=
   And.right h
 
-lemma isTilingOf_iff_of_injective {t : TileSet ps ιₜ} {s : Set X} (h : Injective t) :
-    t.IsTilingOf s ↔ ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
-      (⋃ pt ∈ t, (pt : Set X)) = s := by
-  rw [isTilingOf_iff, ← TileSet.disjoint_iff, ← range_disjoint_iff_disjoint_of_injective h,
-    union_of_mem_eq_iUnion]
+lemma isTilingOf_iff_of_injective {t : ιₜ → PlacedTile ps} {s : Set X} (h : Injective t) :
+    IsTilingOf s t ↔ ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
+      (⋃ pt ∈ Set.range t, (pt : Set X)) = s := by
+  simp [isTilingOf_iff, ← tilesDisjoint_iff, ← range_disjoint_iff_tilesDisjoint_of_injective h]
 
-lemma isTilingOf_smul_set_iff {s : Set X} {t : TileSet ps ιₜ} {g : G} :
-    t.IsTilingOf (g • s) ↔ (g⁻¹ • t).IsTilingOf s := by
+lemma isTilingOf_smul_set_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
+    IsTilingOf (g • s) t ↔ IsTilingOf s (g⁻¹ • t) := by
   nth_rewrite 1 [← one_smul G t]
   rw [← mul_inv_cancel g, mul_smul, VarTileSetFunction.smul_iff]
   exact Subgroup.mem_top _
 
-lemma isTilingOf_smul_tileSet_iff {s : Set X} {t : TileSet ps ιₜ} {g : G} :
-    (g • t).IsTilingOf s ↔ t.IsTilingOf (g⁻¹ • s) := by
+lemma isTilingOf_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
+    IsTilingOf s (g • t) ↔ IsTilingOf (g⁻¹ • s) t := by
   nth_rewrite 2 [← one_smul G t]
   rw [← inv_mul_cancel g, mul_smul, VarTileSetFunction.smul_iff]
   exact Subgroup.mem_top _
 
-@[simp] lemma isTilingOf_empty [IsEmpty ιₜ] (t : TileSet ps ιₜ) : t.IsTilingOf ∅ := by
+@[simp] lemma isTilingOf_empty [IsEmpty ιₜ] (t : ιₜ → PlacedTile ps) : IsTilingOf ∅ t := by
   simp [isTilingOf_iff, Subsingleton.pairwise]
 
 /-- Whether `t` is a tiling of the whole of `X`. -/
-def IsTiling : TileSetFunction ps Prop ⊤ := TileSet.Disjoint.comp₂ (UnionEqUniv) (· ∧ ·)
+def IsTiling : TileSetFunction ps Prop ⊤ := TilesDisjoint.comp₂ (UnionEqUniv) (· ∧ ·)
 
-lemma isTiling_iff {t : TileSet ps ιₜ} : t.IsTiling ↔
+lemma isTiling_iff {t : ιₜ → PlacedTile ps} : IsTiling t ↔
     (Pairwise fun i j ↦ Disjoint (t i : Set X) (t j)) ∧ (⋃ i, (t i : Set X)) = Set.univ :=
   Iff.rfl
 
-lemma isTiling_iff' {t : TileSet ps ιₜ} : t.IsTiling ↔ t.Disjoint ∧ t.UnionEqUniv :=
+lemma isTiling_iff' {t : ιₜ → PlacedTile ps} : IsTiling t ↔ TilesDisjoint t ∧ UnionEqUniv t :=
   Iff.rfl
 
-lemma isTiling_iff_of_injective {t : TileSet ps ιₜ} (h : Injective t) :
-    t.IsTiling ↔ ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
-      (⋃ pt ∈ t, (pt : Set X)) = Set.univ := by
-  rw [isTiling_iff, ← TileSet.disjoint_iff, ← range_disjoint_iff_disjoint_of_injective h,
-    union_of_mem_eq_iUnion]
+lemma isTiling_iff_of_injective {t : ιₜ → PlacedTile ps} (h : Injective t) :
+    IsTiling t ↔ ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ∧
+      (⋃ pt ∈ Set.range t, (pt : Set X)) = Set.univ := by
+  simp [isTiling_iff, ← tilesDisjoint_iff, ← range_disjoint_iff_tilesDisjoint_of_injective h]
 
-lemma IsTiling.disjoint {t : TileSet ps ιₜ} (h : t.IsTiling) : t.Disjoint :=
+lemma IsTiling.tilesDisjoint {t : ιₜ → PlacedTile ps} (h : IsTiling t) : TilesDisjoint t :=
   And.left h
 
-lemma IsTiling.unionEqUniv {t : TileSet ps ιₜ} (h : t.IsTiling) : t.UnionEqUniv :=
+lemma IsTiling.unionEqUniv {t : ιₜ → PlacedTile ps} (h : IsTiling t) : UnionEqUniv t :=
   And.right h
 
-lemma IsTilingOf.finiteIntersections {t : TileSet ps ιₜ} {s : Set X} (h : t.IsTilingOf s) :
-    t.FiniteIntersections :=
-  Disjoint.finiteIntersections (IsTilingOf.disjoint h)
+lemma IsTilingOf.finiteIntersections {t : ιₜ → PlacedTile ps} {s : Set X} (h : IsTilingOf s t) :
+    FiniteIntersections t :=
+  TilesDisjoint.finiteIntersections (IsTilingOf.tilesDisjoint h)
 
-lemma IsTiling.finiteIntersections {t : TileSet ps ιₜ} (h : t.IsTiling) :
-    t.FiniteIntersections :=
-  Disjoint.finiteIntersections (IsTiling.disjoint h)
+lemma IsTiling.finiteIntersections {t : ιₜ → PlacedTile ps} (h : IsTiling t) :
+    FiniteIntersections t :=
+  TilesDisjoint.finiteIntersections (IsTiling.tilesDisjoint h)
 
 
-lemma IsTilingOf.finiteDistinctIntersections {t : TileSet ps ιₜ} {s : Set X}
-    (h : t.IsTilingOf s) : t.FiniteDistinctIntersections :=
+lemma IsTilingOf.finiteDistinctIntersections {t : ιₜ → PlacedTile ps} {s : Set X}
+    (h : IsTilingOf s t) : FiniteDistinctIntersections t :=
   FiniteIntersections.finiteDistinctIntersections (IsTilingOf.finiteIntersections h)
 
-lemma IsTiling.finiteDistinctIntersections {t : TileSet ps ιₜ}
-    (h : t.IsTiling) : t.FiniteDistinctIntersections :=
+lemma IsTiling.finiteDistinctIntersections {t : ιₜ → PlacedTile ps}
+    (h : IsTiling t) : FiniteDistinctIntersections t :=
   FiniteIntersections.finiteDistinctIntersections (IsTiling.finiteIntersections h)
-
-end TileSet
 
 end DiscreteTiling

@@ -6,7 +6,10 @@ Authors: Joseph Myers
 module
 
 public import AM.Mathlib.Combinatorics.Tiling.Function
-public import Mathlib.Algebra.Pointwise.Stabilizer
+public import Mathlib.Algebra.Group.Action.Pi
+
+import Mathlib.Algebra.Group.Pointwise.Set.Lattice
+import Mathlib.Algebra.Pointwise.Stabilizer
 
 /-!
 # Union properties for tiles
@@ -15,10 +18,10 @@ This file defines properties of unions of tiles in a discrete context.
 
 ## Main definitions
 
-* `t.UnionEq s`: A `VarTileSetFunction` for whether the union of the tiles of `t` is the
+* `UnionEq s`: A `VarTileSetFunction` for whether the union of the tiles of a family is the
 set `s`.
 
-* `t.UnionEqUniv`: A `TileSetFunction` for whether the union of the tiles of `t` is the
+* `UnionEqUniv`: A `TileSetFunction` for whether the union of the tiles of a family is the
 whole of `X`.
 
 ## References
@@ -39,84 +42,80 @@ open scoped Pointwise
 variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ ιₜ' : Type*}
 
-namespace TileSet
-
 /-- Whether the union of the tiles of `t` is the set `s`. -/
 def UnionEq : VarTileSetFunction (Set X) ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (s : Set X) (t : TileSet ps ιₜ) ↦ (⋃ i, (t i : Set X)) = s,
+  ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ (⋃ i, (t i : Set X)) = s,
    by
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
      convert Iff.rfl
      exact f.symm.iSup_comp.symm,
    by
-     simp [TileSet.smul_apply, ← Set.smul_set_iUnion]⟩
+     simp [← Set.smul_set_iUnion]⟩
 
-lemma unionEq_iff {t : TileSet ps ιₜ} {s : Set X} : t.UnionEq s ↔ (⋃ i, (t i : Set X)) = s :=
+lemma unionEq_iff {t : ιₜ → PlacedTile ps} {s : Set X} : UnionEq s t ↔ (⋃ i, (t i : Set X)) = s :=
   Iff.rfl
 
-lemma unionEq_iff' {t : TileSet ps ιₜ} {s : Set X} :
-    t.UnionEq s ↔ (⋃ pt ∈ t, (pt : Set X)) = s := by
-  rw [unionEq_iff, union_of_mem_eq_iUnion]
+lemma unionEq_iff' {t : ιₜ → PlacedTile ps} {s : Set X} :
+    UnionEq s t ↔ (⋃ pt ∈ Set.range t, (pt : Set X)) = s := by
+  simp [unionEq_iff]
 
-@[simp] lemma UnionEq.exists_mem_iff {t : TileSet ps ιₜ} {s : Set X} (h : t.UnionEq s) {x : X} :
-    (∃ i, x ∈ t i) ↔ x ∈ s := by
+@[simp] lemma UnionEq.exists_mem_iff {t : ιₜ → PlacedTile ps} {s : Set X} (h : UnionEq s t)
+    {x : X} : (∃ i, x ∈ t i) ↔ x ∈ s := by
   rw [← unionEq_iff'.1 h]
   simp
 
-lemma UnionEq.exists_mem_mem_iff {t : TileSet ps ιₜ} {s : Set X} (h : t.UnionEq s) {x : X} :
-    (∃ pt ∈ t, x ∈ pt) ↔ x ∈ s := by
+lemma UnionEq.exists_mem_mem_iff {t : ιₜ → PlacedTile ps} {s : Set X} (h : UnionEq s t) {x : X} :
+    (∃ pt ∈ Set.range t, x ∈ pt) ↔ x ∈ s := by
   rw [← unionEq_iff'.1 h]
   simp
 
-@[simp] lemma unionEq_reindex_iff_of_surjective {t : TileSet ps ιₜ} {s : Set X} {e : ιₜ' → ιₜ}
-    (h : Surjective e) : (t.reindex e).UnionEq s ↔ t.UnionEq s :=
+@[simp] lemma unionEq_comp_iff_of_surjective {t : ιₜ → PlacedTile ps} {s : Set X} {e : ιₜ' → ιₜ}
+    (h : Surjective e) : UnionEq s (t ∘ e) ↔ UnionEq s t :=
   (h.iUnion_comp (fun i ↦ (t i : Set X))).congr_left
 
-lemma unionEq_smul_set_iff {s : Set X} {t : TileSet ps ιₜ} {g : G} :
-    t.UnionEq (g • s) ↔ (g⁻¹ • t).UnionEq s := by
+lemma unionEq_smul_set_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
+    UnionEq (g • s) t ↔ UnionEq s (g⁻¹ • t) := by
   nth_rewrite 1 [← one_smul G t]
   rw [← mul_inv_cancel g, mul_smul, VarTileSetFunction.smul_iff]
   exact Subgroup.mem_top _
 
-lemma unionEq_smul_tileSet_iff {s : Set X} {t : TileSet ps ιₜ} {g : G} :
-    (g • t).UnionEq s ↔ t.UnionEq (g⁻¹ • s) := by
+lemma unionEq_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
+    UnionEq s (g • t) ↔ UnionEq (g⁻¹ • s) t := by
   nth_rewrite 2 [← one_smul G t]
   rw [← inv_mul_cancel g, mul_smul, VarTileSetFunction.smul_iff]
   exact Subgroup.mem_top _
 
-@[simp] lemma unionEq_empty [IsEmpty ιₜ] (t : TileSet ps ιₜ) : t.UnionEq ∅ := by
+@[simp] lemma unionEq_empty [IsEmpty ιₜ] (t : ιₜ → PlacedTile ps) : UnionEq ∅ t := by
   simp [unionEq_iff]
 
 /-- Whether the union of the tiles of `t` is the whole of `X`. -/
 def UnionEqUniv : TileSetFunction ps Prop ⊤ := (UnionEq.toTileSetFunction Set.univ).ofLE (by simp)
 
-lemma unionEqUniv_iff {t : TileSet ps ιₜ} : t.UnionEqUniv ↔ (⋃ i, (t i : Set X)) = Set.univ :=
+lemma unionEqUniv_iff {t : ιₜ → PlacedTile ps} : UnionEqUniv t ↔ (⋃ i, (t i : Set X)) = Set.univ :=
   Iff.rfl
 
-lemma unionEqUniv_iff' {t : TileSet ps ιₜ} :
-    t.UnionEqUniv ↔ (⋃ pt ∈ t, (pt : Set X)) = Set.univ := by
-  rw [unionEqUniv_iff, union_of_mem_eq_iUnion]
+lemma unionEqUniv_iff' {t : ιₜ → PlacedTile ps} :
+    UnionEqUniv t ↔ (⋃ pt ∈ Set.range t, (pt : Set X)) = Set.univ := by
+  simp [unionEqUniv_iff]
 
-lemma unionEqUniv_iff_unionEq {t : TileSet ps ιₜ} : t.UnionEqUniv ↔ t.UnionEq Set.univ :=
+lemma unionEqUniv_iff_unionEq {t : ιₜ → PlacedTile ps} : UnionEqUniv t ↔ UnionEq Set.univ t :=
   Iff.rfl
 
-lemma UnionEqUniv.exists_mem {t : TileSet ps ιₜ} (h : t.UnionEqUniv) (x : X) :
+lemma UnionEqUniv.exists_mem {t : ιₜ → PlacedTile ps} (h : UnionEqUniv t) (x : X) :
     ∃ i, x ∈ t i := by
   rw [unionEqUniv_iff_unionEq] at h
   rw [UnionEq.exists_mem_iff h]
   exact Set.mem_univ _
 
-lemma UnionEqUniv.exists_mem_mem {t : TileSet ps ιₜ} (h : t.UnionEqUniv) (x : X) :
-    ∃ pt ∈ t, x ∈ pt := by
+lemma UnionEqUniv.exists_mem_mem {t : ιₜ → PlacedTile ps} (h : UnionEqUniv t) (x : X) :
+    ∃ pt ∈ Set.range t, x ∈ pt := by
   rw [unionEqUniv_iff_unionEq] at h
   rw [UnionEq.exists_mem_mem_iff h]
   exact Set.mem_univ _
 
-@[simp] lemma unionEqUniv_reindex_iff_of_surjective {t : TileSet ps ιₜ} {e : ιₜ' → ιₜ}
-    (h : Surjective e) : (t.reindex e).UnionEqUniv ↔ t.UnionEqUniv :=
-  unionEq_reindex_iff_of_surjective h
-
-end TileSet
+@[simp] lemma unionEqUniv_comp_iff_of_surjective {t : ιₜ → PlacedTile ps} {e : ιₜ' → ιₜ}
+    (h : Surjective e) : UnionEqUniv (t ∘ e) ↔ UnionEqUniv t :=
+  unionEq_comp_iff_of_surjective h
 
 end DiscreteTiling

@@ -6,7 +6,8 @@ Authors: Joseph Myers
 module
 
 public import AM.Mathlib.Combinatorics.Tiling.Function
-public import Mathlib.Logic.Equiv.Pairwise
+
+import Mathlib.Logic.Equiv.Pairwise
 
 /-!
 # Disjointness properties for tiles
@@ -15,22 +16,22 @@ This file defines disjointness properties for tiles in a discrete context.
 
 ## Main definitions
 
-* `t.Disjoint`: A `TileSetFunction` for whether the tiles of `t` are disjoint.
+* `TilesDisjoint`: A `TileSetFunction` for whether the tiles of a family are disjoint.
 
-* `t.DisjointOn s`: A `VarTileSetFunction` for whether the tiles of `t` are disjoint
+* `TilesDisjointOn s`: A `VarTileSetFunction` for whether the tiles of a family are disjoint
 within the set `s`.
 
-* `t.FiniteIntersections`: A `TileSetFunction` for whether only finitely many of the
-tiles of `t` contain any point.
+* `FiniteIntersections`: A `TileSetFunction` for whether only finitely many of the
+tiles of a family contain any point.
 
-* `t.FiniteIntersectionsOn s`: A `VarTileSetFunction` for whether only finitely many of
-the tiles of `t` contain any point of `s`.
+* `FiniteIntersectionsOn s`: A `VarTileSetFunction` for whether only finitely many of
+the tiles of a family contain any point of `s`.
 
-* `t.FiniteDistinctIntersections`: A `TileSetFunction` for whether only finitely many
-distinct tiles of `t` contain any point.
+* `FiniteDistinctIntersections`: A `TileSetFunction` for whether only finitely many
+distinct tiles of a family contain any point.
 
-* `t.FiniteDistinctIntersectionsOn s`: A `VarTileSetFunction` for whether only finitely
-many distinct tiles of `t` contain any point of `s`.
+* `FiniteDistinctIntersectionsOn s`: A `VarTileSetFunction` for whether only finitely
+many distinct tiles of a family contain any point of `s`.
 
 ## References
 
@@ -51,97 +52,94 @@ variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ ιₜ' F : Type*}
 variable [FunLike F ιₜ' ιₜ] [EmbeddingLike F ιₜ' ιₜ]
 
-namespace TileSet
-
 /-- Whether the tiles of `t` are pairwise disjoint. -/
-protected def Disjoint : TileSetFunction ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (t : TileSet ps ιₜ) ↦ Pairwise fun i j ↦ Disjoint (t i : Set X) (t j),
+def TilesDisjoint : TileSetFunction ps Prop ⊤ :=
+  ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ Pairwise fun i j ↦ Disjoint (t i : Set X) (t j),
    by
      intro ιₜ ιₜ' f t
      simp only [eq_iff_iff]
      convert EquivLike.pairwise_comp_iff f.symm _
      rfl,
-   by simp [TileSet.smul_apply]⟩
+   by simp [Pi.smul_apply]⟩
 
-protected lemma disjoint_iff {t : TileSet ps ιₜ} :
-    t.Disjoint ↔ Pairwise fun i j ↦ Disjoint (t i : Set X) (t j) :=
+lemma tilesDisjoint_iff {t : ιₜ → PlacedTile ps} :
+    TilesDisjoint t ↔ Pairwise fun i j ↦ Disjoint (t i : Set X) (t j) :=
   Iff.rfl
 
-lemma Disjoint.reindex_of_injective {t : TileSet ps ιₜ} (hd : t.Disjoint) {e : ιₜ' → ιₜ}
-    (h : Injective e) : (t.reindex e).Disjoint :=
+lemma TilesDisjoint.comp_of_injective {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) {e : ιₜ' → ιₜ}
+    (h : Injective e) : TilesDisjoint (t ∘ e) :=
   hd.comp_of_injective h
 
-lemma Disjoint.reindex_of_embeddingLike {t : TileSet ps ιₜ} (hd : t.Disjoint) (e : F) :
-    (t.reindex e).Disjoint :=
+lemma TilesDisjoint.comp_of_embeddingLike {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) (e : F) :
+    TilesDisjoint (t ∘ e) :=
   EmbeddingLike.pairwise_comp e hd
 
-lemma Disjoint.reindex_of_surjective {t : TileSet ps ιₜ} {e : ιₜ' → ιₜ}
-    (hd : (t.reindex e).Disjoint) (h : Surjective e) : t.Disjoint :=
+lemma TilesDisjoint.comp_of_surjective {t : ιₜ → PlacedTile ps} {e : ιₜ' → ιₜ}
+    (hd : TilesDisjoint (t ∘ e)) (h : Surjective e) : TilesDisjoint t :=
   Pairwise.of_comp_of_surjective hd h
 
-@[simp] lemma disjoint_of_subsingleton [Subsingleton ιₜ] (t : TileSet ps ιₜ) :
-    t.Disjoint := by
-  simp [TileSet.disjoint_iff, Subsingleton.pairwise]
+@[simp] lemma tilesDisjoint_of_subsingleton [Subsingleton ιₜ] (t : ιₜ → PlacedTile ps) :
+    TilesDisjoint t := by
+  simp [tilesDisjoint_iff, Subsingleton.pairwise]
 
-lemma Disjoint.range_disjoint {t : TileSet ps ιₜ} (hd : t.Disjoint) :
+lemma TilesDisjoint.range_disjoint {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) :
     (Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y :=
   hd.range_pairwise (r := fun (x y : PlacedTile ps) ↦ Disjoint (x : Set X) y)
 
-lemma range_disjoint_iff_disjoint_of_injective {t : TileSet ps ιₜ} (h : Injective t) :
-    ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ↔ t.Disjoint :=
-  ⟨fun hd ↦ hd.on_injective h Set.mem_range_self, Disjoint.range_disjoint⟩
+lemma range_disjoint_iff_tilesDisjoint_of_injective {t : ιₜ → PlacedTile ps} (h : Injective t) :
+    ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ↔ TilesDisjoint t :=
+  ⟨fun hd ↦ hd.on_injective h Set.mem_range_self, TilesDisjoint.range_disjoint⟩
 
 /-- Whether the tiles of `t` are pairwise disjoint within the set `s`. -/
-protected def DisjointOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (s : Set X) (t : TileSet ps ιₜ) ↦ Pairwise fun i j ↦
+def TilesDisjointOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
+  ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ Pairwise fun i j ↦
      Disjoint ((t i : Set X) ∩ s) ((t j : Set X) ∩ s),
    by
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
      convert EquivLike.pairwise_comp_iff f.symm _
      rfl,
-   by simp [TileSet.smul_apply, ← Set.smul_set_inter]⟩
+   by simp [← Set.smul_set_inter]⟩
 
-protected lemma disjointOn_iff {s : Set X} {t : TileSet ps ιₜ} :
-    t.DisjointOn s ↔ Pairwise fun i j ↦ Disjoint ((t i : Set X) ∩ s) ((t j : Set X) ∩ s) :=
+lemma tilesDisjointOn_iff {s : Set X} {t : ιₜ → PlacedTile ps} :
+    TilesDisjointOn s t ↔ Pairwise fun i j ↦ Disjoint ((t i : Set X) ∩ s) ((t j : Set X) ∩ s) :=
   Iff.rfl
 
-lemma DisjointOn.reindex_of_injective {s : Set X} {t : TileSet ps ιₜ} (hd : t.DisjointOn s)
-    {e : ιₜ' → ιₜ} (h : Injective e) : (t.reindex e).DisjointOn s :=
+lemma TilesDisjointOn.comp_of_injective {s : Set X} {t : ιₜ → PlacedTile ps}
+    (hd : TilesDisjointOn s t) {e : ιₜ' → ιₜ} (h : Injective e) : TilesDisjointOn s (t ∘ e) :=
   hd.comp_of_injective h
 
-lemma DisjointOn.reindex_of_embeddingLike {s : Set X} {t : TileSet ps ιₜ}
-    (hd : t.DisjointOn s) (e : F) : (t.reindex e).DisjointOn s :=
+lemma TilesDisjointOn.comp_of_embeddingLike {s : Set X} {t : ιₜ → PlacedTile ps}
+    (hd : TilesDisjointOn s t) (e : F) : TilesDisjointOn s (t ∘ e) :=
   EmbeddingLike.pairwise_comp e hd
 
-lemma DisjointOn.reindex_of_surjective {s : Set X} {t : TileSet ps ιₜ} {e : ιₜ' → ιₜ}
-    (hd : (t.reindex e).DisjointOn s) (h : Surjective e) : t.DisjointOn s :=
+lemma TilesDisjointOn.comp_of_surjective {s : Set X} {t : ιₜ → PlacedTile ps} {e : ιₜ' → ιₜ}
+    (hd : TilesDisjointOn s (t ∘ e)) (h : Surjective e) : TilesDisjointOn s t :=
   Pairwise.of_comp_of_surjective hd h
 
-@[simp] lemma disjointOn_of_subsingleton [Subsingleton ιₜ] (s : Set X) (t : TileSet ps ιₜ) :
-    t.DisjointOn s := by
-  simp [TileSet.disjointOn_iff, Subsingleton.pairwise]
+@[simp] lemma tilesDisjointOn_of_subsingleton [Subsingleton ιₜ] (s : Set X)
+    (t : ιₜ → PlacedTile ps) : TilesDisjointOn s t := by
+  simp [tilesDisjointOn_iff, Subsingleton.pairwise]
 
-lemma DisjointOn.subset {s₁ s₂ : Set X} {t : TileSet ps ιₜ} (hd : t.DisjointOn s₂)
-    (hs : s₁ ⊆ s₂) : t.DisjointOn s₁ :=
+lemma TilesDisjointOn.subset {s₁ s₂ : Set X} {t : ιₜ → PlacedTile ps} (hd : TilesDisjointOn s₂ t)
+    (hs : s₁ ⊆ s₂) : TilesDisjointOn s₁ t :=
   fun _ _ h ↦ Set.disjoint_of_subset (Set.inter_subset_inter_right _ hs)
     (Set.inter_subset_inter_right _ hs) (hd h)
 
-set_option backward.isDefEq.respectTransparency false in
-@[simp] lemma disjointOn_empty (t : TileSet ps ιₜ) : t.DisjointOn ∅ := by
-  simp [TileSet.DisjointOn, Pairwise]
+@[simp] lemma tilesDisjointOn_empty (t : ιₜ → PlacedTile ps) : TilesDisjointOn ∅ t := by
+  simp [TilesDisjointOn, Pairwise]
 
-@[simp] lemma disjointOn_univ_iff {t : TileSet ps ιₜ} :
-    t.DisjointOn Set.univ ↔ t.Disjoint := by
-  simp [TileSet.Disjoint, TileSet.DisjointOn]
+@[simp] lemma tilesDisjointOn_univ_iff {t : ιₜ → PlacedTile ps} :
+    TilesDisjointOn Set.univ t ↔ TilesDisjoint t := by
+  simp [TilesDisjoint, TilesDisjointOn]
 
-lemma Disjoint.disjointOn (s : Set X) {t : TileSet ps ιₜ} (hd : t.Disjoint) :
-    t.DisjointOn s :=
+lemma TilesDisjoint.tilesDisjointOn (s : Set X) {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) :
+    TilesDisjointOn s t :=
   fun _ _ h ↦ ((hd h).inter_left _).inter_right _
 
 /-- Whether only finitely many tiles of `t` contain any point. -/
 def FiniteIntersections : TileSetFunction ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (t : TileSet ps ιₜ) ↦ ∀ x, {i | x ∈ t i}.Finite,
+  ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ ∀ x, {i | x ∈ t i}.Finite,
    by
      intro ιₜ ιₜ' f t
      refine forall_congr ?_
@@ -155,37 +153,37 @@ def FiniteIntersections : TileSetFunction ps Prop ⊤ :=
      refine ⟨fun h ↦ fun x ↦ by simpa using h (g • x), fun h ↦ fun x ↦ ?_⟩
      convert h (g⁻¹ • x) using 2
      ext i
-     exact mem_smul_apply_iff_smul_inv_mem⟩
+     exact PlacedTile.mem_smul_iff_smul_inv_mem⟩
 
-lemma finiteIntersections_iff {t : TileSet ps ιₜ} :
-    t.FiniteIntersections ↔ ∀ x, {i | x ∈ t i}.Finite :=
+lemma finiteIntersections_iff {t : ιₜ → PlacedTile ps} :
+    FiniteIntersections t ↔ ∀ x, {i | x ∈ t i}.Finite :=
   Iff.rfl
 
-lemma FiniteIntersections.reindex_of_injective {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersections) {e : ιₜ' → ιₜ} (h : Injective e) :
-    (t.reindex e).FiniteIntersections :=
+lemma FiniteIntersections.comp_of_injective {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersections t) {e : ιₜ' → ιₜ} (h : Injective e) :
+    FiniteIntersections (t ∘ e) :=
   fun x ↦ Set.Finite.preimage (Set.injOn_of_injective h) (hfi x)
 
-lemma FiniteIntersections.reindex_of_embeddingLike {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersections) (e : F) : (t.reindex e).FiniteIntersections :=
-  FiniteIntersections.reindex_of_injective hfi (EmbeddingLike.injective _)
+lemma FiniteIntersections.comp_of_embeddingLike {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersections t) (e : F) : FiniteIntersections (t ∘ e) :=
+  FiniteIntersections.comp_of_injective hfi (EmbeddingLike.injective _)
 
-lemma FiniteIntersections.reindex_of_surjective {t : TileSet ps ιₜ} {e : ιₜ' → ιₜ}
-    (hfi : (t.reindex e).FiniteIntersections) (h : Surjective e) :
-    t.FiniteIntersections :=
+lemma FiniteIntersections.comp_of_surjective {t : ιₜ → PlacedTile ps} {e : ιₜ' → ιₜ}
+    (hfi : FiniteIntersections (t ∘ e)) (h : Surjective e) :
+    FiniteIntersections t :=
   fun x ↦ Set.Finite.of_preimage (hfi x) h
 
-@[simp] lemma finiteIntersections_of_subsingleton [Subsingleton ιₜ] (t : TileSet ps ιₜ) :
-    t.FiniteIntersections :=
+@[simp] lemma finiteIntersections_of_subsingleton [Subsingleton ιₜ] (t : ιₜ → PlacedTile ps) :
+    FiniteIntersections t :=
   fun _ ↦ Set.subsingleton_of_subsingleton.finite
 
-lemma Disjoint.finiteIntersections {t : TileSet ps ιₜ} (h : t.Disjoint) :
-    t.FiniteIntersections :=
+lemma TilesDisjoint.finiteIntersections {t : ιₜ → PlacedTile ps} (h : TilesDisjoint t) :
+    FiniteIntersections t :=
   fun _ ↦ Set.Subsingleton.finite (subsingleton_setOfPred_mem_iff_pairwise_disjoint.2 h _)
 
 /-- Whether only finitely many tiles of `t` contain any point of `s`. -/
 def FiniteIntersectionsOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (s : Set X) (t : TileSet ps ιₜ) ↦ ∀ x ∈ s, {i | x ∈ t i}.Finite,
+  ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ ∀ x ∈ s, {i | x ∈ t i}.Finite,
    by
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
@@ -198,46 +196,45 @@ def FiniteIntersectionsOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
      refine ⟨fun h ↦ fun x ↦ by simpa using h (g • x), fun h ↦ fun x hx ↦ ?_⟩
      convert h (g⁻¹ • x) (Set.mem_smul_set_iff_inv_smul_mem.1 hx) using 2
      ext i
-     exact mem_smul_apply_iff_smul_inv_mem⟩
+     exact PlacedTile.mem_smul_iff_smul_inv_mem⟩
 
-lemma finiteIntersectionsOn_iff {s : Set X} {t : TileSet ps ιₜ} :
-    t.FiniteIntersectionsOn s ↔ ∀ x ∈ s, {i | x ∈ t i}.Finite :=
+lemma finiteIntersectionsOn_iff {s : Set X} {t : ιₜ → PlacedTile ps} :
+    FiniteIntersectionsOn s t ↔ ∀ x ∈ s, {i | x ∈ t i}.Finite :=
   Iff.rfl
 
-lemma FiniteIntersectionsOn.reindex_of_injective {s : Set X} {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersectionsOn s) {e : ιₜ' → ιₜ} (h : Injective e) :
-    (t.reindex e).FiniteIntersectionsOn s :=
+lemma FiniteIntersectionsOn.comp_of_injective {s : Set X} {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersectionsOn s t) {e : ιₜ' → ιₜ} (h : Injective e) :
+    FiniteIntersectionsOn s (t ∘ e) :=
   fun x hx ↦ Set.Finite.preimage (Set.injOn_of_injective h) (hfi x hx)
 
-lemma FiniteIntersectionsOn.reindex_of_embeddingLike {s : Set X} {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersectionsOn s) (e : F) : (t.reindex e).FiniteIntersectionsOn s :=
-  FiniteIntersectionsOn.reindex_of_injective hfi (EmbeddingLike.injective _)
+lemma FiniteIntersectionsOn.comp_of_embeddingLike {s : Set X} {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersectionsOn s t) (e : F) : FiniteIntersectionsOn s (t ∘ e) :=
+  FiniteIntersectionsOn.comp_of_injective hfi (EmbeddingLike.injective _)
 
-lemma FiniteIntersectionsOn.reindex_of_surjective {s : Set X} {t : TileSet ps ιₜ} {e : ιₜ' → ιₜ}
-    (hfi : (t.reindex e).FiniteIntersectionsOn s) (h : Surjective e) :
-    t.FiniteIntersectionsOn s :=
+lemma FiniteIntersectionsOn.comp_of_surjective {s : Set X} {t : ιₜ → PlacedTile ps} {e : ιₜ' → ιₜ}
+    (hfi : FiniteIntersectionsOn s (t ∘ e)) (h : Surjective e) :
+    FiniteIntersectionsOn s t :=
   fun x hx ↦ Set.Finite.of_preimage (hfi x hx) h
 
 @[simp] lemma finiteIntersectionsOn_of_subsingleton [Subsingleton ιₜ] (s : Set X)
-    (t : TileSet ps ιₜ) : t.FiniteIntersectionsOn s :=
+    (t : ιₜ → PlacedTile ps) : FiniteIntersectionsOn s t :=
   fun _ _ ↦ Set.subsingleton_of_subsingleton.finite
 
-lemma FiniteIntersectionsOn.subset {s₁ s₂ : Set X} {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersectionsOn s₂) (hs : s₁ ⊆ s₂) :
-    t.FiniteIntersectionsOn s₁ :=
+lemma FiniteIntersectionsOn.subset {s₁ s₂ : Set X} {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersectionsOn s₂ t) (hs : s₁ ⊆ s₂) :
+    FiniteIntersectionsOn s₁ t :=
   fun x hx ↦ hfi x (Set.mem_of_mem_of_subset hx hs)
 
-@[simp] lemma finiteIntersectionsOn_empty (t : TileSet ps ιₜ) :
-    t.FiniteIntersectionsOn ∅ := by
-  simp [TileSet.FiniteIntersectionsOn]
+@[simp] lemma finiteIntersectionsOn_empty (t : ιₜ → PlacedTile ps) :
+    FiniteIntersectionsOn ∅ t := by
+  simp [FiniteIntersectionsOn]
 
-@[simp] lemma finiteIntersectionsOn_univ_iff {t : TileSet ps ιₜ} :
-    t.FiniteIntersectionsOn Set.univ ↔ t.FiniteIntersections := by
-  simp [TileSet.FiniteIntersections, TileSet.FiniteIntersectionsOn]
+@[simp] lemma finiteIntersectionsOn_univ_iff {t : ιₜ → PlacedTile ps} :
+    FiniteIntersectionsOn Set.univ t ↔ FiniteIntersections t := by
+  simp [FiniteIntersections, FiniteIntersectionsOn]
 
-set_option backward.isDefEq.respectTransparency false in
-lemma DisjointOn.finiteIntersectionsOn {s : Set X} {t : TileSet ps ιₜ}
-    (h : t.DisjointOn s) : t.FiniteIntersectionsOn s := by
+lemma TilesDisjointOn.finiteIntersectionsOn {s : Set X} {t : ιₜ → PlacedTile ps}
+    (h : TilesDisjointOn s t) : FiniteIntersectionsOn s t := by
   refine fun x hx ↦ Set.Subsingleton.finite fun i hi j hj ↦ ?_
   by_contra hij
   have h' := h hij
@@ -247,13 +244,13 @@ lemma DisjointOn.finiteIntersectionsOn {s : Set X} {t : TileSet ps ιₜ}
   simp only [Set.mem_ofPred_eq] at hi hj
   simp [hx, hi, hj]
 
-lemma FiniteIntersections.finiteIntersectionsOn (s : Set X) {t : TileSet ps ιₜ}
-    (hfi : t.FiniteIntersections) : t.FiniteIntersectionsOn s :=
+lemma FiniteIntersections.finiteIntersectionsOn (s : Set X) {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersections t) : FiniteIntersectionsOn s t :=
   fun _ _ ↦ hfi _
 
 /-- Whether only finitely many distinct tiles of `t` contain any point. -/
 def FiniteDistinctIntersections : TileSetFunction ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (t : TileSet ps ιₜ) ↦ ∀ x, {pt | pt ∈ t ∧ x ∈ pt}.Finite,
+  ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ ∀ x, {pt | pt ∈ Set.range t ∧ x ∈ pt}.Finite,
    by simp,
    by
      intro ιₜ g t _
@@ -262,33 +259,41 @@ def FiniteDistinctIntersections : TileSetFunction ps Prop ⊤ :=
      · convert h (g • x) using 0
        convert (Set.finite_image_iff (Set.injOn_of_injective (MulAction.injective
          (β := PlacedTile ps) g))).symm using 2
-       simp [← Set.preimage_smul_inv, mem_smul_iff_smul_inv_mem,
-         PlacedTile.mem_inv_smul_iff_smul_mem]
+       ext pt
+       simp only [Set.mem_range, Pi.smul_apply, Set.mem_ofPred_eq, Set.image_smul,
+         Set.mem_smul_set_iff_inv_smul_mem, PlacedTile.mem_inv_smul_iff_smul_mem,
+         and_congr_left_iff]
+       exact fun _ ↦ ⟨fun ⟨y, hy⟩ ↦ ⟨y, by simp [← hy]⟩, fun ⟨y, hy⟩ ↦ ⟨y, by simp [hy]⟩⟩
      · convert h (g⁻¹ • x) using 0
        convert Set.finite_image_iff (Set.injOn_of_injective (MulAction.injective
          (β := PlacedTile ps) g)) using 2
-       simp [← Set.preimage_smul_inv, mem_smul_iff_smul_inv_mem]⟩
+       ext pt
+       simp only [Set.mem_range, Pi.smul_apply, Set.mem_ofPred_eq, Set.image_smul,
+         Set.mem_smul_set_iff_inv_smul_mem, PlacedTile.smul_mem_smul_iff, and_congr_left_iff]
+       exact fun _ ↦ ⟨fun ⟨y, hy⟩ ↦ ⟨y, by simp [← hy]⟩, fun ⟨y, hy⟩ ↦ ⟨y, by simp [hy]⟩⟩⟩
 
-lemma finiteDistinctIntersections_iff {t : TileSet ps ιₜ} :
-    t.FiniteDistinctIntersections ↔ ∀ x, {pt | pt ∈ t ∧ x ∈ pt}.Finite :=
+lemma finiteDistinctIntersections_iff {t : ιₜ → PlacedTile ps} :
+    FiniteDistinctIntersections t ↔ ∀ x, {pt | pt ∈ Set.range t ∧ x ∈ pt}.Finite :=
   Iff.rfl
 
-lemma FiniteDistinctIntersections.reindex {t : TileSet ps ιₜ}
-    (hfi : t.FiniteDistinctIntersections) {e : ιₜ' → ιₜ} :
-    (t.reindex e).FiniteDistinctIntersections := by
+protected lemma FiniteDistinctIntersections.comp {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersections t) {e : ιₜ' → ιₜ} :
+    FiniteDistinctIntersections (t ∘ e) := by
   refine fun x ↦ Set.Finite.subset (hfi x) ?_
-  simp only [Set.ofPred_subset_ofPred, and_imp]
-  exact fun _ h hx ↦ ⟨mem_of_mem_reindex h, hx⟩
+  grind
 
-lemma FiniteDistinctIntersections.reindex_of_surjective {t : TileSet ps ιₜ} {e : ιₜ' → ιₜ}
-    (hfi : (t.reindex e).FiniteDistinctIntersections) (h : Surjective e) :
-    t.FiniteDistinctIntersections := by
+lemma FiniteDistinctIntersections.comp_of_surjective {t : ιₜ → PlacedTile ps} {e : ιₜ' → ιₜ}
+    (hfi : FiniteDistinctIntersections (t ∘ e)) (h : Surjective e) :
+    FiniteDistinctIntersections t := by
   intro x
   convert hfi x using 4
-  exact (mem_reindex_iff_of_surjective h).symm
+  constructor
+  · rw [h.range_comp]
+    simp
+  · grind
 
-lemma FiniteIntersections.finiteDistinctIntersections {t : TileSet ps ιₜ}
-    (h : t.FiniteIntersections) : t.FiniteDistinctIntersections := by
+lemma FiniteIntersections.finiteDistinctIntersections {t : ιₜ → PlacedTile ps}
+    (h : FiniteIntersections t) : FiniteDistinctIntersections t := by
   intro x
   convert Set.Finite.image t (h x) using 1
   ext pt
@@ -299,17 +304,18 @@ lemma FiniteIntersections.finiteDistinctIntersections {t : TileSet ps ιₜ}
   · subst hi
     exact ⟨⟨i, rfl⟩, hx⟩
 
-@[simp] lemma finiteDistinctIntersections_of_subsingleton [Subsingleton ιₜ] (t : TileSet ps ιₜ) :
-    t.FiniteDistinctIntersections :=
+@[simp] lemma finiteDistinctIntersections_of_subsingleton [Subsingleton ιₜ]
+    (t : ιₜ → PlacedTile ps) : FiniteDistinctIntersections t :=
   FiniteIntersections.finiteDistinctIntersections (finiteIntersections_of_subsingleton t)
 
-lemma Disjoint.finiteDistinctIntersections {t : TileSet ps ιₜ}
-    (h : t.Disjoint) : t.FiniteDistinctIntersections :=
-  FiniteIntersections.finiteDistinctIntersections (Disjoint.finiteIntersections h)
+lemma TilesDisjoint.finiteDistinctIntersections {t : ιₜ → PlacedTile ps}
+    (h : TilesDisjoint t) : FiniteDistinctIntersections t :=
+  FiniteIntersections.finiteDistinctIntersections (TilesDisjoint.finiteIntersections h)
 
 /-- Whether only finitely many distinct tiles of `t` contain any point of `s`. -/
 def FiniteDistinctIntersectionsOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
-  ⟨fun {ιₜ : Type*} (s : Set X) (t : TileSet ps ιₜ) ↦ ∀ x ∈ s, {pt | pt ∈ t ∧ x ∈ pt}.Finite,
+  ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ ∀ x ∈ s,
+     {pt | pt ∈ Set.range t ∧ x ∈ pt}.Finite,
    by simp,
    by
      intro ιₜ g s t _
@@ -318,33 +324,43 @@ def FiniteDistinctIntersectionsOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
      · convert h (g • x) (by simp [hx]) using 0
        convert (Set.finite_image_iff (Set.injOn_of_injective (MulAction.injective
          (β := PlacedTile ps) g))).symm using 2
-       simp [← Set.preimage_smul_inv, mem_smul_iff_smul_inv_mem,
-         PlacedTile.mem_inv_smul_iff_smul_mem]
+       ext pt
+       simp only [Set.mem_range, Pi.smul_apply, Set.mem_ofPred_eq, Set.image_smul,
+         Set.mem_smul_set_iff_inv_smul_mem, PlacedTile.mem_inv_smul_iff_smul_mem,
+         and_congr_left_iff]
+       exact fun _ ↦ ⟨fun ⟨y, hy⟩ ↦ ⟨y, by simp [← hy]⟩, fun ⟨y, hy⟩ ↦ ⟨y, by simp [hy]⟩⟩
      · convert h (g⁻¹ • x) (Set.mem_smul_set_iff_inv_smul_mem.1 hx) using 0
        convert Set.finite_image_iff (Set.injOn_of_injective (MulAction.injective
          (β := PlacedTile ps) g)) using 2
-       simp [← Set.preimage_smul_inv, mem_smul_iff_smul_inv_mem]⟩
+       ext pt
+       simp only [Set.mem_range, Pi.smul_apply, Set.mem_ofPred_eq, Set.image_smul,
+         Set.mem_smul_set_iff_inv_smul_mem, PlacedTile.smul_mem_smul_iff, and_congr_left_iff]
+       exact fun _ ↦ ⟨fun ⟨y, hy⟩ ↦ ⟨y, by simp [← hy]⟩, fun ⟨y, hy⟩ ↦ ⟨y, by simp [hy]⟩⟩⟩
 
-lemma finiteDistinctIntersectionsOn_iff {s : Set X} {t : TileSet ps ιₜ} :
-    t.FiniteDistinctIntersectionsOn s ↔ ∀ x ∈ s, {pt | pt ∈ t ∧ x ∈ pt}.Finite :=
+lemma finiteDistinctIntersectionsOn_iff {s : Set X} {t : ιₜ → PlacedTile ps} :
+    FiniteDistinctIntersectionsOn s t ↔ ∀ x ∈ s, {pt | pt ∈ Set.range t ∧ x ∈ pt}.Finite :=
   Iff.rfl
 
-lemma FiniteDistinctIntersectionsOn.reindex {s : Set X} {t : TileSet ps ιₜ}
-    (hfi : t.FiniteDistinctIntersectionsOn s) {e : ιₜ' → ιₜ} :
-    (t.reindex e).FiniteDistinctIntersectionsOn s := by
+protected lemma FiniteDistinctIntersectionsOn.comp {s : Set X} {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersectionsOn s t) {e : ιₜ' → ιₜ} :
+    FiniteDistinctIntersectionsOn s (t ∘ e) := by
   refine fun x hx ↦ Set.Finite.subset (hfi x hx) ?_
   simp only [Set.ofPred_subset_ofPred, and_imp]
-  exact fun _ h hx ↦ ⟨mem_of_mem_reindex h, hx⟩
+  refine fun _ h hx ↦ ?_
+  grind
 
-lemma FiniteDistinctIntersectionsOn.reindex_of_surjective {s : Set X} {t : TileSet ps ιₜ}
-    {e : ιₜ' → ιₜ} (hfi : (t.reindex e).FiniteDistinctIntersectionsOn s) (h : Surjective e) :
-    t.FiniteDistinctIntersectionsOn s := by
+lemma FiniteDistinctIntersectionsOn.comp_of_surjective {s : Set X} {t : ιₜ → PlacedTile ps}
+    {e : ιₜ' → ιₜ} (hfi : FiniteDistinctIntersectionsOn s (t ∘ e)) (h : Surjective e) :
+    FiniteDistinctIntersectionsOn s t := by
   intro x
   convert hfi x using 5
-  exact (mem_reindex_iff_of_surjective h).symm
+  constructor
+  · rw [h.range_comp]
+    simp
+  · grind
 
-lemma FiniteIntersectionsOn.finiteDistinctIntersectionsOn {s : Set X} {t : TileSet ps ιₜ}
-    (h : t.FiniteIntersectionsOn s) : t.FiniteDistinctIntersectionsOn s := by
+lemma FiniteIntersectionsOn.finiteDistinctIntersectionsOn {s : Set X} {t : ιₜ → PlacedTile ps}
+    (h : FiniteIntersectionsOn s t) : FiniteDistinctIntersectionsOn s t := by
   intro x hx
   convert Set.Finite.image t (h x hx) using 1
   ext pt
@@ -356,30 +372,28 @@ lemma FiniteIntersectionsOn.finiteDistinctIntersectionsOn {s : Set X} {t : TileS
     exact ⟨⟨i, rfl⟩, hx⟩
 
 @[simp] lemma finiteDistinctIntersectionsOn_of_subsingleton [Subsingleton ιₜ] (s : Set X)
-    (t : TileSet ps ιₜ) : t.FiniteDistinctIntersectionsOn s :=
+    (t : ιₜ → PlacedTile ps) : FiniteDistinctIntersectionsOn s t :=
   FiniteIntersectionsOn.finiteDistinctIntersectionsOn (finiteIntersectionsOn_of_subsingleton s t)
 
-lemma FiniteDistinctIntersectionsOn.subset {s₁ s₂ : Set X} {t : TileSet ps ιₜ}
-    (hfi : t.FiniteDistinctIntersectionsOn s₂) (hs : s₁ ⊆ s₂) :
-    t.FiniteDistinctIntersectionsOn s₁ :=
+lemma FiniteDistinctIntersectionsOn.subset {s₁ s₂ : Set X} {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersectionsOn s₂ t) (hs : s₁ ⊆ s₂) :
+    FiniteDistinctIntersectionsOn s₁ t :=
   fun x hx ↦ hfi x (Set.mem_of_mem_of_subset hx hs)
 
-@[simp] lemma finiteDistinctIntersectionsOn_empty (t : TileSet ps ιₜ) :
-    t.FiniteDistinctIntersectionsOn ∅ := by
-  simp [TileSet.FiniteDistinctIntersectionsOn]
+@[simp] lemma finiteDistinctIntersectionsOn_empty (t : ιₜ → PlacedTile ps) :
+    FiniteDistinctIntersectionsOn ∅ t := by
+  simp [FiniteDistinctIntersectionsOn]
 
-@[simp] lemma finiteDistinctIntersectionsOn_univ_iff {t : TileSet ps ιₜ} :
-    t.FiniteDistinctIntersectionsOn Set.univ ↔ t.FiniteDistinctIntersections := by
-  simp [TileSet.FiniteDistinctIntersections, TileSet.FiniteDistinctIntersectionsOn]
+@[simp] lemma finiteDistinctIntersectionsOn_univ_iff {t : ιₜ → PlacedTile ps} :
+    FiniteDistinctIntersectionsOn Set.univ t ↔ FiniteDistinctIntersections t := by
+  simp [FiniteDistinctIntersections, FiniteDistinctIntersectionsOn]
 
-lemma DisjointOn.finiteDistinctIntersectionsOn {s : Set X} {t : TileSet ps ιₜ}
-    (h : t.DisjointOn s) : t.FiniteDistinctIntersectionsOn s :=
-  FiniteIntersectionsOn.finiteDistinctIntersectionsOn (DisjointOn.finiteIntersectionsOn h)
+lemma TilesDisjointOn.finiteDistinctIntersectionsOn {s : Set X} {t : ιₜ → PlacedTile ps}
+    (h : TilesDisjointOn s t) : FiniteDistinctIntersectionsOn s t :=
+  FiniteIntersectionsOn.finiteDistinctIntersectionsOn (TilesDisjointOn.finiteIntersectionsOn h)
 
-lemma FiniteDistinctIntersections.finiteDistinctIntersectionsOn (s : Set X) {t : TileSet ps ιₜ}
-    (hfi : t.FiniteDistinctIntersections) : t.FiniteDistinctIntersectionsOn s :=
+lemma FiniteDistinctIntersections.finiteDistinctIntersectionsOn (s : Set X) {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersections t) : FiniteDistinctIntersectionsOn s t :=
   fun _ _ ↦ hfi _
-
-end TileSet
 
 end DiscreteTiling
