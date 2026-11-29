@@ -5,8 +5,8 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Function.Disjoint
-public import AM.Mathlib.Combinatorics.Tiling.Function.Union
+public import AM.Mathlib.Combinatorics.Tiling.Disjoint
+public import AM.Mathlib.Combinatorics.Tiling.Union
 public import Mathlib.Algebra.Group.Subgroup.Actions
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.SetTheory.Cardinal.Finite

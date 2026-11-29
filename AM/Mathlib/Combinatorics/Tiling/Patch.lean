@@ -5,7 +5,7 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Function.Disjoint
+public import AM.Mathlib.Combinatorics.Tiling.Disjoint
 public import AM.Mathlib.Combinatorics.Tiling.TileSetCard
 
 /-!

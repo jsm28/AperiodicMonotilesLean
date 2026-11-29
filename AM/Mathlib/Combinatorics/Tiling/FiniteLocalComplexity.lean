@@ -5,7 +5,7 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Function.Basic
+public import AM.Mathlib.Combinatorics.Tiling.Function
 public import AM.Mathlib.Combinatorics.Tiling.Patch
 public import AM.Mathlib.Combinatorics.Tiling.TileSetCard
 public import Mathlib.Algebra.Group.Subgroup.Actions

@@ -5,7 +5,7 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Function.Basic
+public import AM.Mathlib.Combinatorics.Tiling.Function
 public import Mathlib.Logic.Equiv.Pairwise
 
 /-!

@@ -5,7 +5,7 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Function.Tiling
+public import AM.Mathlib.Combinatorics.Tiling.Tiling
 public import AM.Mathlib.Combinatorics.Tiling.Isohedral
 public import Mathlib.Algebra.Order.Group.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Int
