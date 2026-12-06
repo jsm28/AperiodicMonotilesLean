@@ -5,7 +5,7 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Disjoint
+public import AM.Mathlib.Combinatorics.Tiling.Function
 public import AM.Mathlib.Combinatorics.Tiling.TileSetCard
 
 /-!
@@ -42,20 +42,6 @@ variable {G X Y ιₚ ιₜ ιₜ' Eᵤ α β γ : Type*} [Group G] [MulAction G
 variable {ps : Protoset G X ιₚ} {H : Subgroup G}
 universe u
 variable {ιᵤ ιᵤ' : Type u} [EquivLike Eᵤ ιᵤ' ιᵤ]
-
-protected lemma TilesDisjoint.restrict {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t)
-    (p : ιₜ → Prop) : TilesDisjoint (Subtype.restrict p t) :=
-  TilesDisjoint.comp_of_injective hd Subtype.val_injective
-
-protected lemma FiniteIntersections.restrict {t : ιₜ → PlacedTile ps}
-    (hfi : FiniteIntersections t) (p : ιₜ → Prop) :
-    FiniteIntersections (Subtype.restrict p t) :=
-  FiniteIntersections.comp_of_injective hfi Subtype.val_injective
-
-protected lemma FiniteDistinctIntersections.restrict {t : ιₜ → PlacedTile ps}
-    (hfi : FiniteDistinctIntersections t) (p : ιₜ → Prop) :
-    FiniteDistinctIntersections (Subtype.restrict p t) :=
-  FiniteDistinctIntersections.comp hfi
 
 lemma union_restrict (t : ιₜ → PlacedTile ps) (p : ιₜ → Prop) :
     ⋃ i, (Subtype.restrict p t i : Set X) = ⋃ (i) (_ : p i), (t i : Set X) := by
@@ -155,20 +141,6 @@ lemma smul_patch (g : G) (t : ιₜ → PlacedTile ps) (s : Set X) :
 lemma cardTiles_patch_le (t : ιₜ → PlacedTile ps) (s : Set X) :
     cardTiles (patch t s) ≤ cardTiles t :=
   cardTiles_comp_le_of_injective t Subtype.val_injective
-
-lemma TilesDisjoint.patch {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) (s : Set X) :
-    TilesDisjoint (patch t s) :=
-  TilesDisjoint.restrict hd _
-
-protected lemma FiniteIntersections.patch {t : ιₜ → PlacedTile ps}
-    (hfi : FiniteIntersections t) (s : Set X) :
-    FiniteIntersections (patch t s) :=
-  FiniteIntersections.restrict hfi _
-
-protected lemma FiniteDistinctIntersections.patch {t : ιₜ → PlacedTile ps}
-    (hfi : FiniteDistinctIntersections t) (s : Set X) :
-    FiniteDistinctIntersections (patch t s) :=
-  FiniteDistinctIntersections.restrict hfi _
 
 lemma union_patch (t : ιₜ → PlacedTile ps) (s : Set X) :
     ⋃ i, (patch t s i : Set X) = ⋃ (i) (_ : (s ∩ t i).Nonempty), (t i : Set X) :=
@@ -293,63 +265,5 @@ lemma onPatchVar_ofLE (f : VarTileSetFunction (Set X × Y) ps α H) {H' : Subgro
   rfl
 
 end VarTileSetFunction
-
-variable (G X ps) in
-@[simp] lemma onPatch_tilesDisjointOn :
-    (TilesDisjointOn (G := G) (X := X) (ps := ps)).onPatch = TilesDisjointOn := by
-  ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, tilesDisjointOn_iff, patch_apply]
-  refine ⟨fun h i' j' hi'j' _ _ _ ↦ ?_, fun h i j hij _ _ _ ↦ ?_⟩
-  · rcases Set.eq_empty_or_nonempty (t i' ∩ s) with hi'n | hi'n
-    · simp_all
-    rcases Set.eq_empty_or_nonempty (t j' ∩ s) with hj'n | hj'n
-    · simp_all
-    rw [Set.inter_comm] at hi'n hj'n
-    replace h := (h (i := ⟨i', hi'n⟩) (j := ⟨j', hj'n⟩)
-      (by simpa [Subtype.ext_iff] using hi'j')).eq_bot
-    grind
-  · replace h := (h (i := i) (j := j) (by simpa [Subtype.ext_iff] using hij)).eq_bot
-    grind
-
-variable (G X ps) in
-@[simp] lemma onPatch_finiteIntersectionsOn :
-    (FiniteIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
-      FiniteIntersectionsOn := by
-  ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, finiteIntersectionsOn_iff, patch_apply]
-  refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
-  · refine ((h x hx).image Subtype.val).subset ?_
-    convert Set.Subset.rfl using 1
-    ext j
-    simp only [Set.mem_image, Set.mem_ofPred_eq, Subtype.exists, exists_and_left, exists_prop,
-      exists_eq_right_right, and_iff_left_iff_imp]
-    intro hj
-    use x
-    simp_all
-  · exact Set.Finite.of_finite_image ((h x hx).subset (by simp))
-      (Set.injOn_of_injective Subtype.val_injective)
-
-variable (G X ps) in
-@[simp] lemma onPatch_finiteDistinctIntersectionsOn :
-    (FiniteDistinctIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
-      FiniteDistinctIntersectionsOn := by
-  ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, finiteDistinctIntersectionsOn_iff,
-    mem_patch_iff]
-  refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
-  · convert h x hx using 3 with pt
-    apply and_congr_left
-    intro hxpt
-    rw [iff_and_self]
-    rintro -
-    use x
-    simp_all
-  · convert h x hx using 3 with pt
-    apply and_congr_left
-    intro hxpt
-    rw [and_iff_right_iff_imp]
-    rintro -
-    use x
-    simp_all
 
 end DiscreteTiling

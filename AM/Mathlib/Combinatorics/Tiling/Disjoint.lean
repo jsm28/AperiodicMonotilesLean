@@ -6,6 +6,7 @@ Authors: Joseph Myers
 module
 
 public import AM.Mathlib.Combinatorics.Tiling.Function
+public import AM.Mathlib.Combinatorics.Tiling.Patch
 
 import Mathlib.Logic.Equiv.Pairwise
 
@@ -90,6 +91,14 @@ lemma range_disjoint_iff_tilesDisjoint_of_injective {t : ιₜ → PlacedTile ps
     ((Set.range t).Pairwise fun x y ↦ Disjoint (x : Set X) y) ↔ TilesDisjoint t :=
   ⟨fun hd ↦ hd.on_injective h Set.mem_range_self, TilesDisjoint.range_disjoint⟩
 
+protected lemma TilesDisjoint.restrict {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t)
+    (p : ιₜ → Prop) : TilesDisjoint (Subtype.restrict p t) :=
+  TilesDisjoint.comp_of_injective hd Subtype.val_injective
+
+lemma TilesDisjoint.patch {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) (s : Set X) :
+    TilesDisjoint (patch t s) :=
+  TilesDisjoint.restrict hd _
+
 /-- Whether the tiles of `t` are pairwise disjoint within the set `s`. -/
 def TilesDisjointOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ Pairwise fun i j ↦
@@ -137,6 +146,23 @@ lemma TilesDisjoint.tilesDisjointOn (s : Set X) {t : ιₜ → PlacedTile ps} (h
     TilesDisjointOn s t :=
   fun _ _ h ↦ ((hd h).inter_left _).inter_right _
 
+variable (G X ps) in
+@[simp] lemma onPatch_tilesDisjointOn :
+    (TilesDisjointOn (G := G) (X := X) (ps := ps)).onPatch = TilesDisjointOn := by
+  ext ιₜ s t
+  simp only [VarTileSetFunction.onPatch_apply, tilesDisjointOn_iff, patch_apply]
+  refine ⟨fun h i' j' hi'j' _ _ _ ↦ ?_, fun h i j hij _ _ _ ↦ ?_⟩
+  · rcases Set.eq_empty_or_nonempty (t i' ∩ s) with hi'n | hi'n
+    · simp_all
+    rcases Set.eq_empty_or_nonempty (t j' ∩ s) with hj'n | hj'n
+    · simp_all
+    rw [Set.inter_comm] at hi'n hj'n
+    replace h := (h (i := ⟨i', hi'n⟩) (j := ⟨j', hj'n⟩)
+      (by simpa [Subtype.ext_iff] using hi'j')).eq_bot
+    grind
+  · replace h := (h (i := i) (j := j) (by simpa [Subtype.ext_iff] using hij)).eq_bot
+    grind
+
 /-- Whether only finitely many tiles of `t` contain any point. -/
 def FiniteIntersections : TileSetFunction ps Prop ⊤ :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ ∀ x, {i | x ∈ t i}.Finite,
@@ -180,6 +206,16 @@ lemma FiniteIntersections.comp_of_surjective {t : ιₜ → PlacedTile ps} {e : 
 lemma TilesDisjoint.finiteIntersections {t : ιₜ → PlacedTile ps} (h : TilesDisjoint t) :
     FiniteIntersections t :=
   fun _ ↦ Set.Subsingleton.finite (subsingleton_setOfPred_mem_iff_pairwise_disjoint.2 h _)
+
+protected lemma FiniteIntersections.restrict {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersections t) (p : ιₜ → Prop) :
+    FiniteIntersections (Subtype.restrict p t) :=
+  FiniteIntersections.comp_of_injective hfi Subtype.val_injective
+
+protected lemma FiniteIntersections.patch {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteIntersections t) (s : Set X) :
+    FiniteIntersections (patch t s) :=
+  FiniteIntersections.restrict hfi _
 
 /-- Whether only finitely many tiles of `t` contain any point of `s`. -/
 def FiniteIntersectionsOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
@@ -248,6 +284,24 @@ lemma FiniteIntersections.finiteIntersectionsOn (s : Set X) {t : ιₜ → Place
     (hfi : FiniteIntersections t) : FiniteIntersectionsOn s t :=
   fun _ _ ↦ hfi _
 
+variable (G X ps) in
+@[simp] lemma onPatch_finiteIntersectionsOn :
+    (FiniteIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
+      FiniteIntersectionsOn := by
+  ext ιₜ s t
+  simp only [VarTileSetFunction.onPatch_apply, finiteIntersectionsOn_iff, patch_apply]
+  refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
+  · refine ((h x hx).image Subtype.val).subset ?_
+    convert Set.Subset.rfl using 1
+    ext j
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Subtype.exists, exists_and_left, exists_prop,
+      exists_eq_right_right, and_iff_left_iff_imp]
+    intro hj
+    use x
+    simp_all
+  · exact Set.Finite.of_finite_image ((h x hx).subset (by simp))
+      (Set.injOn_of_injective Subtype.val_injective)
+
 /-- Whether only finitely many distinct tiles of `t` contain any point. -/
 def FiniteDistinctIntersections : TileSetFunction ps Prop ⊤ :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ ∀ x, {pt | pt ∈ Set.range t ∧ x ∈ pt}.Finite,
@@ -311,6 +365,16 @@ lemma FiniteIntersections.finiteDistinctIntersections {t : ιₜ → PlacedTile 
 lemma TilesDisjoint.finiteDistinctIntersections {t : ιₜ → PlacedTile ps}
     (h : TilesDisjoint t) : FiniteDistinctIntersections t :=
   FiniteIntersections.finiteDistinctIntersections (TilesDisjoint.finiteIntersections h)
+
+protected lemma FiniteDistinctIntersections.restrict {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersections t) (p : ιₜ → Prop) :
+    FiniteDistinctIntersections (Subtype.restrict p t) :=
+  FiniteDistinctIntersections.comp hfi
+
+protected lemma FiniteDistinctIntersections.patch {t : ιₜ → PlacedTile ps}
+    (hfi : FiniteDistinctIntersections t) (s : Set X) :
+    FiniteDistinctIntersections (patch t s) :=
+  FiniteDistinctIntersections.restrict hfi _
 
 /-- Whether only finitely many distinct tiles of `t` contain any point of `s`. -/
 def FiniteDistinctIntersectionsOn : VarTileSetFunction (Set X) ps Prop ⊤ :=
@@ -395,5 +459,28 @@ lemma TilesDisjointOn.finiteDistinctIntersectionsOn {s : Set X} {t : ιₜ → P
 lemma FiniteDistinctIntersections.finiteDistinctIntersectionsOn (s : Set X) {t : ιₜ → PlacedTile ps}
     (hfi : FiniteDistinctIntersections t) : FiniteDistinctIntersectionsOn s t :=
   fun _ _ ↦ hfi _
+
+variable (G X ps) in
+@[simp] lemma onPatch_finiteDistinctIntersectionsOn :
+    (FiniteDistinctIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
+      FiniteDistinctIntersectionsOn := by
+  ext ιₜ s t
+  simp only [VarTileSetFunction.onPatch_apply, finiteDistinctIntersectionsOn_iff,
+    mem_patch_iff]
+  refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
+  · convert h x hx using 3 with pt
+    apply and_congr_left
+    intro hxpt
+    rw [iff_and_self]
+    rintro -
+    use x
+    simp_all
+  · convert h x hx using 3 with pt
+    apply and_congr_left
+    intro hxpt
+    rw [and_iff_right_iff_imp]
+    rintro -
+    use x
+    simp_all
 
 end DiscreteTiling
