@@ -10,3 +10,4 @@ public import AM.Mathlib.Combinatorics.Tiling.SymmetryGroup
 public import AM.Mathlib.Combinatorics.Tiling.TileSetCard
 public import AM.Mathlib.Combinatorics.Tiling.Tiling
 public import AM.Mathlib.Combinatorics.Tiling.Union
+public import AM.Mathlib.Logic.Equiv.Set

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 
+import AM.Mathlib.Logic.Equiv.Set
 import Mathlib.GroupTheory.GroupAction.Basic
 
 /-!
@@ -36,35 +37,6 @@ variable {G X : Type*} [Group G] [MulAction G X]
 
 variable {ιₜ ιₜ' E : Type*}
 variable [EquivLike E ιₜ' ιₜ]
-
-/-- If two indexed families are injective and have the same range, this equivalence maps
-one index type to the other. -/
-@[expose] noncomputable def equivOfRangeEqOfInjective {t₁ : ιₜ → X} {t₂ : ιₜ' → X}
-    (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁) (h₂ : Injective t₂) : ιₜ' ≃ ιₜ :=
-  ((Equiv.ofInjective t₂ h₂).trans (Equiv.cast (congrArg _ h.symm))).trans
-    (Equiv.ofInjective t₁ h₁).symm
-
-@[simp] lemma comp_equivOfRangeEqOfInjective {t₁ : ιₜ → X} {t₂ : ιₜ' → X}
-    (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁) (h₂ : Injective t₂) :
-    t₁ ∘ (equivOfRangeEqOfInjective h h₁ h₂) = t₂ := by
-  ext i : 2
-  simp only [equivOfRangeEqOfInjective, Equiv.coe_trans, comp_apply,
-    Equiv.ofInjective_apply, Equiv.cast_apply]
-  rw [Equiv.apply_ofInjective_symm h₁, Subtype.coe_eq_iff]
-  refine ⟨h ▸ Set.mem_range_self _, ?_⟩
-  rw [cast_eq_iff_heq, Subtype.heq_iff_coe_eq]
-  simp [h]
-
-@[simp] lemma comp_equivOfRangeEqOfInjective_symm {t₁ : ιₜ → X} {t₂ : ιₜ' → X}
-    (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁) (h₂ : Injective t₂) :
-    t₂ ∘ (equivOfRangeEqOfInjective h h₁ h₂).symm = t₁ := by
-  ext i : 2
-  simp only [equivOfRangeEqOfInjective, Equiv.symm_trans, Equiv.symm_symm, Equiv.coe_trans,
-    comp_apply, Equiv.ofInjective_apply, ← Equiv.cast_symm, Equiv.cast_apply]
-  rw [Equiv.apply_ofInjective_symm h₂, Subtype.coe_eq_iff]
-  refine ⟨h ▸ Set.mem_range_self _, ?_⟩
-  rw [cast_eq_iff_heq, Subtype.heq_iff_coe_eq]
-  simp [h]
 
 /-- The action of both a group element and a permutation of the index type on an indexed family,
 used in defining the symmetry group. -/
@@ -203,6 +175,6 @@ lemma symmetryGroup_eq_stabilizer_range_of_injective (t : ιₜ → X) (h : Inje
   simp_rw [IsMemLE.le_iff_mem_imp_mem, mem_symmetryGroup_iff_exists, MulAction.mem_stabilizer_iff]
   intro g hg
   rw [Set.smul_set_range] at hg
-  exact ⟨equivOfRangeEqOfInjective hg ((MulAction.injective _).comp h) h, by simp⟩
+  exact ⟨Equiv.ofRangeEqOfInjective hg.symm h ((MulAction.injective _).comp h), by simp⟩
 
 end DiscreteTiling
