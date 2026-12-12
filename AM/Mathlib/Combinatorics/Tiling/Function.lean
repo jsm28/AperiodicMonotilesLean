@@ -333,7 +333,7 @@ lemma toTileSetFunction_comp₂ (f : VarTileSetFunction Y X α H) (f' : VarTileS
 
 /-- Converting a `VarTileSetFunction Y X Prop H` to a `TileSetFunction` for whether the given
 `VarTileSetFunction` is true for all `y ∈ s`. -/
-protected def «forall» (f : VarTileSetFunction Y X Prop H) (s : Set Y) :
+protected def Forall (f : VarTileSetFunction Y X Prop H) (s : Set Y) :
     TileSetFunction X Prop (H ⊓ MulAction.stabilizer G s) :=
   ⟨fun t ↦ ∀ y ∈ s, f y t,
    by simp,
@@ -353,21 +353,21 @@ protected def «forall» (f : VarTileSetFunction Y X Prop H) (s : Set Y) :
 
 @[simp] lemma forall_apply {f : VarTileSetFunction Y X Prop H} {s : Set Y}
     {t : ιₜ → X} :
-    f.forall s t ↔ ∀ y ∈ s, f y t :=
+    f.Forall s t ↔ ∀ y ∈ s, f y t :=
   Iff.rfl
 
 lemma forall_ofLE (f : VarTileSetFunction Y X Prop H) (s : Set Y) {H' : Subgroup G} (h : H' ≤ H) :
-    (f.ofLE h).forall s = (f.forall s).ofLE (inf_le_inf_right _ h) :=
+    (f.ofLE h).Forall s = (f.Forall s).ofLE (inf_le_inf_right _ h) :=
   rfl
 
 lemma forall_comp₂_and (f f' : VarTileSetFunction Y X Prop H) (s : Set Y) :
-    (f.comp₂ f' (· ∧ ·)).forall s = (f.forall s).comp₂ (f'.forall s) (· ∧ ·) := by
+    (f.comp₂ f' (· ∧ ·)).Forall s = (f.Forall s).comp₂ (f'.Forall s) (· ∧ ·) := by
   ext
   simp [forall_and]
 
 /-- Converting a `VarTileSetFunction (Y × Z) X Prop H` to a `VarTileSetFunction Z X Prop H` for
 whether the given `VarTileSetFunction` is true for all `y ∈ s`. -/
-def forallVar (f : VarTileSetFunction (Y × Z) X Prop H) (s : Set Y) :
+def ForallVar (f : VarTileSetFunction (Y × Z) X Prop H) (s : Set Y) :
     VarTileSetFunction Z X Prop (H ⊓ MulAction.stabilizer G s) :=
   ⟨fun z t ↦ ∀ y ∈ s, f (y, z) t,
    by simp,
@@ -388,11 +388,11 @@ def forallVar (f : VarTileSetFunction (Y × Z) X Prop H) (s : Set Y) :
 
 @[simp] lemma forallVar_apply {f : VarTileSetFunction (Y × Z) X Prop H} {s : Set Y} {z : Z}
     {t : ιₜ → X} :
-    f.forallVar s z t ↔ ∀ y ∈ s, f (y, z) t :=
+    f.ForallVar s z t ↔ ∀ y ∈ s, f (y, z) t :=
   Iff.rfl
 
 lemma forallVar_comp₂_and (f f' : VarTileSetFunction (Y × Z) X Prop H) (s : Set Y) :
-    (f.comp₂ f' (· ∧ ·)).forallVar s = (f.forallVar s).comp₂ (f'.forallVar s) (· ∧ ·) := by
+    (f.comp₂ f' (· ∧ ·)).ForallVar s = (f.ForallVar s).comp₂ (f'.ForallVar s) (· ∧ ·) := by
   ext
   simp [forall_and]
 
