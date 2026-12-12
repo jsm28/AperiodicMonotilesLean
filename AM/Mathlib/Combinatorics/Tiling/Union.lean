@@ -43,7 +43,7 @@ variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ ιₜ' : Type*}
 
 /-- Whether the union of the tiles of `t` is the set `s`. -/
-def UnionEq : VarTileSetFunction (Set X) ps Prop ⊤ :=
+def UnionEq : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ (⋃ i, (t i : Set X)) = s,
    by
      intro ιₜ ιₜ' f s t
@@ -90,7 +90,8 @@ lemma unionEq_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
   simp [unionEq_iff]
 
 /-- Whether the union of the tiles of `t` is the whole of `X`. -/
-def UnionEqUniv : TileSetFunction ps Prop ⊤ := (UnionEq.toTileSetFunction Set.univ).ofLE (by simp)
+def UnionEqUniv : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+  (UnionEq.toTileSetFunction Set.univ).ofLE (by simp)
 
 lemma unionEqUniv_iff {t : ιₜ → PlacedTile ps} : UnionEqUniv t ↔ (⋃ i, (t i : Set X)) = Set.univ :=
   Iff.rfl

@@ -52,16 +52,16 @@ open scoped Cardinal Pointwise
 
 variable {G X ιₚ ιₜ : Type*} [Group G] [MulAction G X] {ps : Protoset G X ιₚ}
 
-instance (t : ιₜ → PlacedTile ps) : SMul (symmetryGroup G t) (Set.range t) where
+instance (t : ιₜ → X) : SMul (symmetryGroup G t) (Set.range t) where
   smul g pt := ⟨(g : G) • ↑pt,
     smul_mem_range_of_mem_range_of_mem_symmetryGroup g.property pt.property⟩
 
-lemma coe_symmetryGroup_smul (t : ιₜ → PlacedTile ps) (g : symmetryGroup G t)
-    (pt : Set.range t) : ((g • pt : Set.range t) : PlacedTile ps) =
-      g • (pt : PlacedTile ps) :=
+lemma coe_symmetryGroup_smul (t : ιₜ → X) (g : symmetryGroup G t)
+    (pt : Set.range t) : ((g • pt : Set.range t) : X) =
+      g • (pt : X) :=
   rfl
 
-instance (t : ιₜ → PlacedTile ps) : MulAction (symmetryGroup G t) (Set.range t) where
+instance (t : ιₜ → X) : MulAction (symmetryGroup G t) (Set.range t) where
   __ : SMul (symmetryGroup G t) (Set.range t) := inferInstance
   one_smul pt := by
     simp [Subtype.ext_iff, coe_symmetryGroup_smul]
@@ -95,7 +95,7 @@ lemma mem_inv_smul_symmetryGroup_iff_smul_mem {t : ιₜ → PlacedTile ps} (g :
 
 /-- An equivalence between the orbits of tiles in a family acted on by a group element and the
 orbits in the original family. -/
-def smulOrbitEquiv (g : G) (t : ιₜ → PlacedTile ps) :
+def smulOrbitEquiv (g : G) (t : ιₜ → X) :
     MulAction.orbitRel.Quotient (symmetryGroup G (g • t)) (Set.range (g • t)) ≃
       MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t) where
   toFun pt := Quotient.liftOn' pt
@@ -106,9 +106,9 @@ def smulOrbitEquiv (g : G) (t : ιₜ → PlacedTile ps) :
       simp only [MulAction.mem_orbit_iff, Subtype.exists, Subtype.ext_iff] at h
       simp only [MulAction.mem_orbit_iff, Subtype.exists, Subtype.ext_iff]
       rcases h with ⟨a, ha, haa⟩
-      change a • (y : PlacedTile ps) = x at haa
+      change a • (y : X) = x at haa
       refine ⟨g⁻¹ * a * g, mem_symmetryGroup_smul_iff'.1 ha, ?_⟩
-      change (g⁻¹ * a * g) • (g⁻¹ • (y : PlacedTile ps)) = g⁻¹ • ↑x
+      change (g⁻¹ * a * g) • (g⁻¹ • (y : X)) = g⁻¹ • ↑x
       simpa [mul_smul] using haa)
   invFun pt := Quotient.liftOn' pt
     (fun x ↦ ⟦⟨g • ↑x, by obtain ⟨_, _, rfl⟩ := x; simp⟩⟧)
@@ -118,9 +118,9 @@ def smulOrbitEquiv (g : G) (t : ιₜ → PlacedTile ps) :
       simp only [MulAction.mem_orbit_iff, Subtype.exists, Subtype.ext_iff] at h
       simp only [MulAction.mem_orbit_iff, Subtype.exists, Subtype.ext_iff]
       rcases h with ⟨a, ha, haa⟩
-      change a • (y : PlacedTile ps) = x at haa
+      change a • (y : X) = x at haa
       refine ⟨g * a * g⁻¹, (mem_symmetryGroup_smul_iff g).2 ha, ?_⟩
-      change (g * a * g⁻¹) • (g • (y : PlacedTile ps)) = g • ↑x
+      change (g * a * g⁻¹) • (g • (y : X)) = g • ↑x
       simpa [mul_smul] using haa)
   left_inv := by
     intro x
@@ -135,12 +135,13 @@ def smulOrbitEquiv (g : G) (t : ιₜ → PlacedTile ps) :
     convert rfl
     simp
 
+variable (G) in
 /-- The number of orbits of tiles under the action of the symmetry group of a family. This
 definition actually uses the set of tiles, but it does not matter if there are duplicate tiles
 because duplicate tiles are always equivalent under the symmetry group when considered to act by
 the combination of a group element and a permutation of the index type. -/
-def isohedralNumber : TileSetFunction ps Cardinal ⊤ :=
-  ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦
+def isohedralNumber : TileSetFunction X Cardinal (⊤ : Subgroup G) :=
+  ⟨fun {ιₜ : Type*} (t : ιₜ → X) ↦
     #(MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)),
   by
     refine fun {ιₜ ιₜ'} (f t) ↦
@@ -151,62 +152,66 @@ def isohedralNumber : TileSetFunction ps Cardinal ⊤ :=
     exact Iff.rfl,
   fun {ιₜ g} (t _) ↦ Cardinal.eq.2 ⟨smulOrbitEquiv g t⟩⟩
 
-lemma isohedralNumber_eq_card (t : ιₜ → PlacedTile ps) :
-    isohedralNumber t = #(MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)) :=
+variable (G) in
+lemma isohedralNumber_eq_card (t : ιₜ → X) :
+    isohedralNumber G t = #(MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)) :=
   rfl
 
-lemma isohedralNumber_le_one_iff {t : ιₜ → PlacedTile ps} :
-    isohedralNumber t ≤ 1 ↔ MulAction.IsPretransitive (symmetryGroup G t)
+lemma isohedralNumber_le_one_iff {t : ιₜ → X} :
+    isohedralNumber G t ≤ 1 ↔ MulAction.IsPretransitive (symmetryGroup G t)
     (Set.range t) := by
   rw [isohedralNumber_eq_card, Cardinal.le_one_iff_subsingleton,
       MulAction.pretransitive_iff_subsingleton_quotient]
 
-lemma isohedralNumber_ne_zero_iff (t : ιₜ → PlacedTile ps) :
-    isohedralNumber t ≠ 0 ↔ Nonempty ιₜ := by
+lemma isohedralNumber_ne_zero_iff (t : ιₜ → X) :
+    isohedralNumber G t ≠ 0 ↔ Nonempty ιₜ := by
   rw [isohedralNumber_eq_card, Cardinal.mk_ne_zero_iff, nonempty_quotient_iff,
       Set.nonempty_coe_sort, Set.range_nonempty_iff_nonempty]
 
-lemma isohedralNumber_eq_zero_iff (t : ιₜ → PlacedTile ps) :
-    isohedralNumber t = 0 ↔ IsEmpty ιₜ := by
+lemma isohedralNumber_eq_zero_iff (t : ιₜ → X) :
+    isohedralNumber G t = 0 ↔ IsEmpty ιₜ := by
   rw [← not_iff_not, not_isEmpty_iff]
   exact isohedralNumber_ne_zero_iff t
 
-lemma isohedralNumber_eq_one_iff {t : ιₜ → PlacedTile ps} :
-    isohedralNumber t = 1
+lemma isohedralNumber_eq_one_iff {t : ιₜ → X} :
+    isohedralNumber G t = 1
       ↔ Nonempty ιₜ ∧ MulAction.IsPretransitive (symmetryGroup G t) (Set.range t) := by
-  refine ⟨fun h ↦ ⟨(isohedralNumber_ne_zero_iff t).1 ?_, isohedralNumber_le_one_iff.1 h.le⟩,
+  refine ⟨fun h ↦ ⟨(isohedralNumber_ne_zero_iff (G := G) t).1 ?_,
+            isohedralNumber_le_one_iff.1 h.le⟩,
           fun ⟨hn, ht⟩ ↦ (le_antisymm
             (isohedralNumber_le_one_iff.2 ht)
             (Cardinal.one_le_iff_ne_zero.2 ((isohedralNumber_ne_zero_iff t).2 hn)))⟩
   simp [h]
 
-lemma aleph0_le_isohedralNumber_iff {t : ιₜ → PlacedTile ps} :
-    ℵ₀ ≤ isohedralNumber t ↔
+lemma aleph0_le_isohedralNumber_iff {t : ιₜ → X} :
+    ℵ₀ ≤ isohedralNumber G t ↔
       Infinite (MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)) := by
   rw [Cardinal.infinite_iff, isohedralNumber_eq_card]
 
-lemma isohedralNumber_lt_aleph0_iff {t : ιₜ → PlacedTile ps} :
-    isohedralNumber t < ℵ₀ ↔
+lemma isohedralNumber_lt_aleph0_iff {t : ιₜ → X} :
+    isohedralNumber G t < ℵ₀ ↔
       Finite (MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)) := by
   rw [isohedralNumber_eq_card, Cardinal.lt_aleph0_iff_finite]
 
+variable (G) in
 /-- The number of orbits of tiles under the action of the symmetry group of a family, as a
 natural number; zero if infinite. -/
-def isohedralNumberNat : TileSetFunction ps ℕ ⊤ := isohedralNumber.comp Cardinal.toNat
+def isohedralNumberNat : TileSetFunction X ℕ (⊤ : Subgroup G) :=
+  (isohedralNumber G).comp Cardinal.toNat
 
-lemma isohedralNumberNat_eq_card (t : ιₜ → PlacedTile ps) :
-    isohedralNumberNat t =
+lemma isohedralNumberNat_eq_card (t : ιₜ → X) :
+    isohedralNumberNat G t =
       Nat.card (MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)) :=
   rfl
 
-lemma isohedralNumberNat_eq_one_iff {t : ιₜ → PlacedTile ps} :
-    isohedralNumberNat t = 1
+lemma isohedralNumberNat_eq_one_iff {t : ιₜ → X} :
+    isohedralNumberNat G t = 1
       ↔ Nonempty ιₜ ∧ MulAction.IsPretransitive (symmetryGroup G t) (Set.range t) := by
   rw [← isohedralNumber_eq_one_iff]
   simp [isohedralNumberNat]
 
-lemma isohedralNumberNat_eq_zero_iff {t : ιₜ → PlacedTile ps} :
-    isohedralNumberNat t = 0 ↔ IsEmpty ιₜ ∨
+lemma isohedralNumberNat_eq_zero_iff {t : ιₜ → X} :
+    isohedralNumberNat G t = 0 ↔ IsEmpty ιₜ ∨
       Infinite (MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)) := by
   simp [isohedralNumberNat, isohedralNumber_eq_zero_iff, aleph0_le_isohedralNumber_iff]
 
@@ -341,7 +346,7 @@ lemma finite_preimage_quotientPointOfquotientTilePoint {t : ιₜ → PlacedTile
   exact Set.finite_range _
 
 lemma finite_quotient_tilePoint_of_isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps}
-    (h : isohedralNumber t < ℵ₀) (hf : ∀ i, (t i : Set X).Finite) :
+    (h : isohedralNumber G t < ℵ₀) (hf : ∀ i, (t i : Set X).Finite) :
     Finite (MulAction.orbitRel.Quotient (symmetryGroup G t)
       {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}) := by
   rw [← Set.finite_univ_iff, ← Set.preimage_univ (f := quotientPlacedTileOfquotientTilePoint t),
@@ -357,7 +362,7 @@ lemma finite_quotient_tilePoint_of_isohedralNumber_lt_aleph0 {t : ιₜ → Plac
 lemma isohedralNumber_lt_aleph0_of_finite_quotient_tilePoint {t : ιₜ → PlacedTile ps}
     (hf : Finite (MulAction.orbitRel.Quotient (symmetryGroup G t)
       {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}))
-    (hn : ∀ i, (t i : Set X).Nonempty) : isohedralNumber t < ℵ₀ := by
+    (hn : ∀ i, (t i : Set X).Nonempty) : isohedralNumber G t < ℵ₀ := by
   rw [isohedralNumber_lt_aleph0_iff]
   rw [← Set.finite_univ_iff] at hf ⊢
   exact Set.Finite.of_surjOn (quotientPlacedTileOfquotientTilePoint t)
@@ -370,10 +375,10 @@ variable {H : Subgroup G}
 variable (ιₜ) in
 /-- The minimum number of orbits of tiles in any `ιₜ → PlacedTile ps` that satisfies the property
 `p`. -/
-def isohedralNumber (p : TileSetFunction ps Prop H) : Cardinal :=
-  ⨅ (t : {x : ιₜ → PlacedTile ps // p x}), DiscreteTiling.isohedralNumber (t : ιₜ → PlacedTile ps)
+def isohedralNumber (p : TileSetFunction (PlacedTile ps) Prop H) : Cardinal :=
+  ⨅ (t : {x : ιₜ → PlacedTile ps // p x}), DiscreteTiling.isohedralNumber G (t : ιₜ → PlacedTile ps)
 
-lemma isohedralNumber_eq_zero_iff {p : TileSetFunction ps Prop H} :
+lemma isohedralNumber_eq_zero_iff {p : TileSetFunction (PlacedTile ps) Prop H} :
     isohedralNumber ιₜ p = 0 ↔ IsEmpty ιₜ ∨ ∀ t : ιₜ → PlacedTile ps, ¬ p t := by
   simp_rw [isohedralNumber, Cardinal.iInf_eq_zero_iff, DiscreteTiling.isohedralNumber_eq_zero_iff]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -386,14 +391,15 @@ lemma isohedralNumber_eq_zero_iff {p : TileSetFunction ps Prop H} :
       exact (Classical.em _).symm
     · simp [h, isEmpty_subtype]
 
-lemma isohedralNumber_ne_zero_iff {p : TileSetFunction ps Prop H} :
+lemma isohedralNumber_ne_zero_iff {p : TileSetFunction (PlacedTile ps) Prop H} :
     isohedralNumber ιₜ p ≠ 0 ↔ Nonempty ιₜ ∧ ∃ t : ιₜ → PlacedTile ps, p t := by
   simp [isohedralNumber_eq_zero_iff, not_or]
 
-lemma le_isohedralNumber_iff {p : TileSetFunction ps Prop H} {c : Cardinal} (h : c ≠ 0) :
+lemma le_isohedralNumber_iff {p : TileSetFunction (PlacedTile ps) Prop H} {c : Cardinal}
+    (h : c ≠ 0) :
     c ≤ isohedralNumber ιₜ p ↔
       (∃ t : ιₜ → PlacedTile ps, p t) ∧
-        ∀ t : ιₜ → PlacedTile ps, p t → c ≤ DiscreteTiling.isohedralNumber t := by
+        ∀ t : ιₜ → PlacedTile ps, p t → c ≤ DiscreteTiling.isohedralNumber G t := by
   rw [isohedralNumber]
   by_cases he : ∃ t : ιₜ → PlacedTile ps, p t
   · simp only [he, true_and]
@@ -409,13 +415,13 @@ lemma le_isohedralNumber_iff {p : TileSetFunction ps Prop H} {c : Cardinal} (h :
     convert Cardinal.sInf_empty
     simpa [isEmpty_subtype] using he
 
-lemma isohedralNumber_eq_one_iff {p : TileSetFunction ps Prop H} :
+lemma isohedralNumber_eq_one_iff {p : TileSetFunction (PlacedTile ps) Prop H} :
     isohedralNumber ιₜ p = 1 ↔ Nonempty ιₜ ∧ ∃ t : ιₜ → PlacedTile ps, p t
       ∧ MulAction.IsPretransitive (symmetryGroup G t) (Set.range t) := by
   rw [isohedralNumber, iInf]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rcases Set.eq_empty_or_nonempty (Set.range fun (t : {x : ιₜ → PlacedTile ps // p x}) ↦
-      DiscreteTiling.isohedralNumber (t : ιₜ → PlacedTile ps)) with he | hn
+      DiscreteTiling.isohedralNumber G (t : ιₜ → PlacedTile ps)) with he | hn
     · simp [he] at h
     · have h' := csInf_mem hn
       simp only [h, Set.mem_range, Subtype.exists,
@@ -425,7 +431,7 @@ lemma isohedralNumber_eq_one_iff {p : TileSetFunction ps Prop H} :
   · rcases h with ⟨hn, t, hp, ht⟩
     have hi := DiscreteTiling.isohedralNumber_eq_one_iff.2 ⟨hn, ht⟩
     refine IsLeast.csInf_eq ⟨?_, ?_⟩
-    · change DiscreteTiling.isohedralNumber
+    · change DiscreteTiling.isohedralNumber G
         ((⟨t, hp⟩ : {x : ιₜ → PlacedTile ps // p x}) : ιₜ → PlacedTile ps) = 1 at hi
       rw [← hi]
       exact Set.mem_range_self _
@@ -437,10 +443,10 @@ lemma isohedralNumber_eq_one_iff {p : TileSetFunction ps Prop H} :
 variable (ιₜ) in
 /-- The minimum number of orbits of tiles in any `ιₜ → PlacedTile ps` that satisfies the property
 `p`, as a natural number; zero if infinite or if no such family exists. -/
-def isohedralNumberNat (p : TileSetFunction ps Prop H) : ℕ :=
+def isohedralNumberNat (p : TileSetFunction (PlacedTile ps) Prop H) : ℕ :=
   Cardinal.toNat <| isohedralNumber ιₜ p
 
-lemma isohedralNumberNat_eq_one_iff {p : TileSetFunction ps Prop H} :
+lemma isohedralNumberNat_eq_one_iff {p : TileSetFunction (PlacedTile ps) Prop H} :
     isohedralNumberNat ιₜ p = 1 ↔ Nonempty ιₜ ∧ ∃ t : ιₜ → PlacedTile ps, p t
       ∧ MulAction.IsPretransitive (symmetryGroup G t) (Set.range t) := by
   rw [← isohedralNumber_eq_one_iff]

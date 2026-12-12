@@ -60,7 +60,7 @@ variable {G X ιₚ ιₜ : Type*} [Group G] [MulAction G X] {ps : Protoset G X 
 
 /-- Whether a family of tiles is strongly periodic: that is, whether its symmetry group has only
 finitely many orbits of points of `X` under its action. -/
-def StronglyPeriodic : TileSetFunction ps Prop ⊤ :=
+def StronglyPeriodic : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦
      Finite <| MulAction.orbitRel.Quotient (symmetryGroup G t) X,
    by
@@ -168,27 +168,27 @@ lemma stronglyPeriodic_of_finite_quotient_tilePoint {t : ιₜ → PlacedTile ps
     (Set.surjOn_univ.2 (surjective_quotientPointOfquotientTilePoint hu)) hf
 
 lemma stronglyPeriodic_of_isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps}
-    (h : isohedralNumber t < ℵ₀) (hf : ∀ i, (t i : Set X).Finite) (hu : UnionEqUniv t) :
+    (h : isohedralNumber G t < ℵ₀) (hf : ∀ i, (t i : Set X).Finite) (hu : UnionEqUniv t) :
     StronglyPeriodic t :=
   stronglyPeriodic_of_finite_quotient_tilePoint
     (finite_quotient_tilePoint_of_isohedralNumber_lt_aleph0 h hf) hu
 
 lemma StronglyPeriodic.isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps} (h : StronglyPeriodic t)
     (hf : FiniteDistinctIntersections t) (hn : ∀ i, (t i : Set X).Nonempty) :
-    isohedralNumber t < ℵ₀ :=
+    isohedralNumber G t < ℵ₀ :=
   isohedralNumber_lt_aleph0_of_finite_quotient_tilePoint
     (StronglyPeriodic.finite_quotient_tilePoint h hf) hn
 
 lemma stronglyPeriodic_iff_isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps} (ht : IsTiling t)
     (hf : ∀ i, (t i : Set X).Finite) (hn : ∀ i, (t i : Set X).Nonempty) :
-    StronglyPeriodic t ↔ isohedralNumber t < ℵ₀ :=
+    StronglyPeriodic t ↔ isohedralNumber G t < ℵ₀ :=
   ⟨fun h ↦ StronglyPeriodic.isohedralNumber_lt_aleph0 h
     (IsTiling.finiteDistinctIntersections ht) hn,
    fun h ↦ stronglyPeriodic_of_isohedralNumber_lt_aleph0 h hf (IsTiling.unionEqUniv ht)⟩
 
 /-- Whether a family of tiles is `n`-weakly periodic: that is, whether its symmetry group has a
 `ℤ^n` subgroup. -/
-def WeaklyPeriodic (n : ℕ) : TileSetFunction ps Prop ⊤ :=
+def WeaklyPeriodic (n : ℕ) : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦
      ∃ f : (Fin n → Multiplicative ℤ) →* symmetryGroup G t, Injective f,
    by
@@ -345,16 +345,16 @@ variable {H : Subgroup G}
 variable (ιₜ) in
 /-- Whether `ps` is weakly aperiodic (for `ιₜ → PlacedTile ps` that satisfy the property `p`); that
 is, whether it has such a family of tiles, but none is strongly periodic. -/
-def WeaklyAperiodic (p : TileSetFunction ps Prop H) : Prop :=
+def WeaklyAperiodic (p : TileSetFunction (PlacedTile ps) Prop H) : Prop :=
   (∃ t : ιₜ → PlacedTile ps, p t) ∧ ∀ t : ιₜ → PlacedTile ps, p t → ¬ StronglyPeriodic t
 
 variable (ιₜ) in
 /-- Whether `ps` is strongly aperiodic (for `ιₜ → PlacedTile ps` that satisfy the property `p`);
 that is, whether it has such a family of tiles, but none is weakly periodic. -/
-def StronglyAperiodic (p : TileSetFunction ps Prop H) : Prop :=
+def StronglyAperiodic (p : TileSetFunction (PlacedTile ps) Prop H) : Prop :=
   (∃ t : ιₜ → PlacedTile ps, p t) ∧ ∀ t : ιₜ → PlacedTile ps, p t → ¬ WeaklyPeriodic 1 t
 
-lemma WeaklyAperiodic.aleph0_le_isohedralNumber {p : TileSetFunction ps Prop H}
+lemma WeaklyAperiodic.aleph0_le_isohedralNumber {p : TileSetFunction (PlacedTile ps) Prop H}
     (h : ps.WeaklyAperiodic ιₜ p) (hf : ∀ i, (ps i : Set X).Finite)
     (hu : ∀ t : ιₜ → PlacedTile ps, p t → UnionEqUniv t) : ℵ₀ ≤ ps.isohedralNumber ιₜ p := by
   rw [le_isohedralNumber_iff Cardinal.aleph0_ne_zero]
@@ -365,7 +365,7 @@ lemma WeaklyAperiodic.aleph0_le_isohedralNumber {p : TileSetFunction ps Prop H}
   refine hnp t hpt (stronglyPeriodic_of_isohedralNumber_lt_aleph0 hi
     (fun i ↦ by rw [PlacedTile.coe_finite_iff]; exact hf _) (hu t hpt))
 
-lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : TileSetFunction ps Prop H}
+lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : TileSetFunction (PlacedTile ps) Prop H}
     (h : ℵ₀ ≤ ps.isohedralNumber ιₜ p)
     (hf : ∀ t : ιₜ → PlacedTile ps, p t → FiniteDistinctIntersections t)
     (hn : ∀ i, (ps i : Set X).Nonempty) : ps.WeaklyAperiodic ιₜ p := by
@@ -378,7 +378,7 @@ lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : TileSetFunction ps Prop 
   refine StronglyPeriodic.isohedralNumber_lt_aleph0 hp (hf t hpt)
     (fun i ↦ by rw [PlacedTile.coe_nonempty_iff]; exact hn _)
 
-lemma weaklyAperiodic_iff_aleph0_le_isohedralNumber {p : TileSetFunction ps Prop H}
+lemma weaklyAperiodic_iff_aleph0_le_isohedralNumber {p : TileSetFunction (PlacedTile ps) Prop H}
     (ht : ∀ t : ιₜ → PlacedTile ps, p t → IsTiling t) (hf : ∀ i, (ps i : Set X).Finite)
     (hn : ∀ i, (ps i : Set X).Nonempty) : ps.WeaklyAperiodic ιₜ p ↔ ℵ₀ ≤ ps.isohedralNumber ιₜ p :=
   ⟨fun h ↦ h.aleph0_le_isohedralNumber hf fun t hpt ↦ IsTiling.unionEqUniv (ht t hpt),

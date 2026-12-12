@@ -38,7 +38,7 @@ variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ : Type*}
 
 /-- Whether `t` is a tiling of the set `s`. -/
-def IsTilingOf : VarTileSetFunction (Set X) ps Prop ⊤ :=
+def IsTilingOf : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   (TilesDisjoint.toVarTileSetFunction (Set X)).comp₂ UnionEq (· ∧ ·)
 
 lemma isTilingOf_iff {t : ιₜ → PlacedTile ps} {s : Set X} : IsTilingOf s t ↔
@@ -78,7 +78,8 @@ lemma isTilingOf_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G
   simp [isTilingOf_iff, Subsingleton.pairwise]
 
 /-- Whether `t` is a tiling of the whole of `X`. -/
-def IsTiling : TileSetFunction ps Prop ⊤ := TilesDisjoint.comp₂ (UnionEqUniv) (· ∧ ·)
+def IsTiling : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+  TilesDisjoint.comp₂ (UnionEqUniv) (· ∧ ·)
 
 lemma isTiling_iff {t : ιₜ → PlacedTile ps} : IsTiling t ↔
     (Pairwise fun i j ↦ Disjoint (t i : Set X) (t j)) ∧ (⋃ i, (t i : Set X)) = Set.univ :=
