@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 
-import AM.Mathlib.Logic.Equiv.Set
 import Mathlib.GroupTheory.GroupAction.Basic
 
 /-!
@@ -175,6 +174,6 @@ lemma symmetryGroup_eq_stabilizer_range_of_injective (t : ιₜ → X) (h : Inje
   simp_rw [IsMemLE.le_iff_mem_imp_mem, mem_symmetryGroup_iff_exists, MulAction.mem_stabilizer_iff]
   intro g hg
   rw [Set.smul_set_range] at hg
-  exact ⟨Equiv.ofRangeEqOfInjective hg.symm h ((MulAction.injective _).comp h), by simp⟩
+  exact ⟨Equiv.ofInjectiveRange t (g • t) h ((MulAction.injective _).comp h) hg.symm, by simp⟩
 
 end DiscreteTiling

@@ -191,7 +191,7 @@ lemma aleph0_le_isohedralNumber_iff {t : ιₜ → X} :
 lemma isohedralNumber_lt_aleph0_iff {t : ιₜ → X} :
     isohedralNumber G t < ℵ₀ ↔
       Finite (MulAction.orbitRel.Quotient (symmetryGroup G t) (Set.range t)) := by
-  rw [isohedralNumber_eq_card, Cardinal.lt_aleph0_iff_finite]
+  rw [isohedralNumber_eq_card, Cardinal.mk_lt_aleph0_iff]
 
 variable (G) in
 /-- The number of orbits of tiles under the action of the symmetry group of a family, as a

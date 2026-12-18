@@ -8,8 +8,6 @@ module
 public import Mathlib.Algebra.Group.Action.Prod
 public import Mathlib.Combinatorics.Tiling.Tile
 
-import AM.Mathlib.Logic.Equiv.Set
-
 /-!
 # Bundled functions on tilings
 
@@ -122,7 +120,7 @@ lemma smul_iff {f : TileSetFunction X Prop H} {g : G} {t : ιₜ → X} (hg : g 
 lemma eq_of_range_eq_of_injective (f : TileSetFunction X α H) {t₁ : ιᵤ → X}
     {t₂ : ιᵤ' → X} (h : Set.range t₁ = Set.range t₂) (h₁ : Injective t₁)
     (h₂ : Injective t₂) : f t₁ = f t₂ := by
-  rw [← Equiv.comp_ofRangeEqOfInjective h.symm h₂ h₁]
+  rw [← Equiv.comp_ofInjectiveRange h₂ h₁ h.symm]
   exact (comp_eq _ _ _).symm
 
 lemma iff_of_range_eq_of_injective (f : TileSetFunction X Prop H) {t₁ : ιᵤ → X}
@@ -234,7 +232,7 @@ lemma smul_iff {f : VarTileSetFunction Y X Prop H} {g : G} {y : Y} {t : ιₜ �
 lemma eq_of_range_eq_of_injective (f : VarTileSetFunction Y X α H) (y : Y)
     {t₁ : ιᵤ → X} {t₂ : ιᵤ' → X} (h : Set.range t₁ = Set.range t₂)
     (h₁ : Injective t₁) (h₂ : Injective t₂) : f y t₁ = f y t₂ := by
-  rw [← Equiv.comp_ofRangeEqOfInjective h.symm h₂ h₁]
+  rw [← Equiv.comp_ofInjectiveRange h₂ h₁ h.symm]
   exact (comp_eq _ _ _ _).symm
 
 lemma iff_of_range_eq_of_injective (f : VarTileSetFunction Y X Prop H) {y : Y}
