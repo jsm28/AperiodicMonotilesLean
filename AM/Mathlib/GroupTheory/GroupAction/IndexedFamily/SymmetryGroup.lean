@@ -17,17 +17,17 @@ This file defines symmetry groups of indexed families acted on by a group.
 ## Main definitions
 
 * `symmetryGroup`: The group of symmetries preserving an indexed family up to permutation of the
-indices.
+  indices.
 
 ## References
 
-* [Branko Grünbaum and G. C. Shephard, *Tilings and Patterns*][GrunbaumShephard1987]
+* {cite "GrunbaumShephard1987"}[B. Grünbaum, G. C. Shephard, _Tilings and Patterns_]
 -/
 
 
 public section
 
-namespace DiscreteTiling
+namespace IndexedFamily
 
 open Function
 open scoped Pointwise
@@ -64,11 +64,9 @@ lemma smul_prod_apply (g : G) (f : Equiv.Perm ιₜ) (t : ιₜ → X) (i : ι�
 variable (G) in
 /-- The symmetry group of an indexed family is the subgroup of `G` that preserves the members of the
 family up to permutation of the indices. -/
-@[expose] def symmetryGroup (t : ιₜ → X) : Subgroup G :=
+def symmetryGroup (t : ιₜ → X) : Subgroup G :=
   (MulAction.stabilizer (G × Equiv.Perm ιₜ) t).map (MonoidHom.fst _ _)
 
-/-- A group element is in the symmetry group if and only if there is a permutation of the indices
-such that mapping by the group element and that permutation preserves the family. -/
 lemma mem_symmetryGroup_iff_exists {t : ιₜ → X} {g : G} :
     g ∈ symmetryGroup G t ↔ ∃ f : Equiv.Perm ιₜ, (g • t) ∘ f = t := by
   simp_rw [symmetryGroup, Subgroup.mem_map, MulAction.mem_stabilizer_iff]
@@ -78,8 +76,6 @@ lemma mem_symmetryGroup_iff_exists {t : ιₜ → X} {g : G} :
   subst hg
   exact h
 
-/-- If `g` is in the symmetry group, the image of any member of the family `t` under `g` is in
-`t`. -/
 lemma exists_smul_eq_of_mem_symmetryGroup {t : ιₜ → X} {g : G} (i : ιₜ)
     (hg : g ∈ symmetryGroup G t) : ∃ j, g • (t i) = t j := by
   rw [mem_symmetryGroup_iff_exists] at hg
@@ -88,25 +84,20 @@ lemma exists_smul_eq_of_mem_symmetryGroup {t : ιₜ → X} {g : G} (i : ιₜ)
   nth_rewrite 2 [← h]
   simp
 
-/-- If `g` is in the symmetry group, every member of the family `t` is the image under `g` of member
-of `t`. -/
 lemma exists_smul_eq_of_mem_symmetryGroup' {t : ιₜ → X} {g : G} (i : ιₜ)
     (hg : g ∈ symmetryGroup G t) : ∃ j, g • (t j) = t i := by
   rcases exists_smul_eq_of_mem_symmetryGroup i (inv_mem hg) with ⟨j, hj⟩
   refine ⟨j, ?_⟩
   simp [← hj]
 
-/-- If `g` is in the symmetry group, the image of any member of the family under `g` is in `t`. -/
-lemma smul_mem_range_of_mem_range_of_mem_symmetryGroup {t : ιₜ → X} {g : G} {x : X}
+lemma smul_mem_range_of_mem_symmetryGroup_of_mem_range {t : ιₜ → X} {g : G} {x : X}
     (hg : g ∈ symmetryGroup G t) (hx : x ∈ Set.range t) : g • x ∈ Set.range t := by
   rcases hx with ⟨i, rfl⟩
   rcases exists_smul_eq_of_mem_symmetryGroup i hg with ⟨j, hj⟩
   simp_rw [Set.mem_range]
   exact ⟨j, hj.symm⟩
 
-/-- If `g` is in the symmetry group, every member of the family `t` is the image under `g` of some
-member of the family. -/
-lemma exists_smul_eq_of_mem_range_of_mem_symmetryGroup {t : ιₜ → X} {g : G} {x : X}
+lemma exists_smul_eq_of_mem_symmetryGroup_of_mem_range {t : ιₜ → X} {g : G} {x : X}
     (hg : g ∈ symmetryGroup G t) (hx : x ∈ Set.range t) : ∃ x' ∈ Set.range t, g • x' = x := by
   rcases hx with ⟨i, rfl⟩
   rcases exists_smul_eq_of_mem_symmetryGroup' i hg with ⟨j, hj⟩
@@ -133,11 +124,10 @@ variable (G) in
     simpa using congr(($he ∘ f) i)
 
 variable (G) in
-@[simp] lemma symmetryGroup_comp_of_bijective (t : ιₜ → X) {f : ιₜ' → ιₜ}
-    (h : Bijective f) : symmetryGroup G (t.comp f) = symmetryGroup G t :=
+@[simp] lemma symmetryGroup_comp_of_bijective (t : ιₜ → X) {f : ιₜ' → ιₜ} (h : Bijective f) :
+    symmetryGroup G (t.comp f) = symmetryGroup G t :=
   symmetryGroup_comp G t <| Equiv.ofBijective f h
 
-/-- Mapping the indexed family by a group element acts on the symmetry group by conjugation. -/
 lemma symmetryGroup_smul (t : ιₜ → X) (g : G) :
     symmetryGroup G (g • t) = (ConjAct.toConjAct g) • symmetryGroup G t := by
   simp_rw [← smul_prod_one, symmetryGroup, MulAction.stabilizer_smul_eq_stabilizer_map_conj]
@@ -176,4 +166,4 @@ lemma symmetryGroup_eq_stabilizer_range_of_injective (t : ιₜ → X) (h : Inje
   rw [Set.smul_set_range] at hg
   exact ⟨Equiv.ofInjectiveRange t (g • t) h ((MulAction.injective _).comp h) hg.symm, by simp⟩
 
-end DiscreteTiling
+end IndexedFamily

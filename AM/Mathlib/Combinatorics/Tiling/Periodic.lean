@@ -53,7 +53,7 @@ noncomputable section
 
 namespace DiscreteTiling
 
-open Function
+open Function IndexedFamily
 open scoped Cardinal Nat Pointwise
 
 variable {G X ιₚ ιₜ : Type*} [Group G] [MulAction G X] {ps : Protoset G X ιₚ}

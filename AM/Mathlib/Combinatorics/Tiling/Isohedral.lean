@@ -6,8 +6,8 @@ Authors: Joseph Myers
 module
 
 public import AM.Mathlib.Combinatorics.Tiling.Disjoint
-public import AM.Mathlib.Combinatorics.Tiling.SymmetryGroup
 public import AM.Mathlib.Combinatorics.Tiling.Union
+public import AM.Mathlib.GroupTheory.GroupAction.IndexedFamily.SymmetryGroup
 public import Mathlib.GroupTheory.GroupAction.Basic
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.SetTheory.Cardinal.Finite
@@ -47,14 +47,14 @@ noncomputable section
 
 namespace DiscreteTiling
 
-open Function
+open Function IndexedFamily
 open scoped Cardinal Pointwise
 
 variable {G X ιₚ ιₜ : Type*} [Group G] [MulAction G X] {ps : Protoset G X ιₚ}
 
 instance (t : ιₜ → X) : SMul (symmetryGroup G t) (Set.range t) where
   smul g pt := ⟨(g : G) • ↑pt,
-    smul_mem_range_of_mem_range_of_mem_symmetryGroup g.property pt.property⟩
+    smul_mem_range_of_mem_symmetryGroup_of_mem_range g.property pt.property⟩
 
 lemma coe_symmetryGroup_smul (t : ιₜ → X) (g : symmetryGroup G t)
     (pt : Set.range t) : ((g • pt : Set.range t) : X) =
