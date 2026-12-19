@@ -140,6 +140,25 @@ variable (H) in
 instance [Nonempty α] : Nonempty (TileSetFunction X α H) :=
   ⟨TileSetFunction.const X H <| Classical.arbitrary _⟩
 
+/-- A `TileSetFunction` for whether a given property holds for all values in the indexed family. -/
+def ForallValues (p : X → Prop) (h : ∀ g ∈ H, ∀ x, p x → p (g • x)) : TileSetFunction X Prop H :=
+  ⟨fun {ιₜ : Type*} (t : ιₜ → X) ↦ ∀ i, p (t i),
+   by
+     intro ιₜ ιₜ' f t
+     simp only [comp_apply, eq_iff_iff]
+     convert f.symm.forall_congr_right
+     rfl,
+   by
+     intro ιₜ g t hg
+     rw [eq_iff_iff]
+     refine ⟨fun hi i ↦ ?_, fun hi i ↦ h g hg (t i) (hi i)⟩
+     convert h g⁻¹ (inv_mem hg) (g • t i) (hi i)
+     simp⟩
+
+lemma forallValues_apply (p : X → Prop) (h : ∀ g ∈ H, ∀ x, p x → p (g • x)) (t : ιₜ → X) :
+    ForallValues p h t ↔ ∀ i, p (t i) :=
+  Iff.rfl
+
 /-- Composing a `TileSetFunction` with a function on the result type. -/
 protected def comp (f : TileSetFunction X α H) (fab : α → β) : TileSetFunction X β H :=
   ⟨fab ∘ f.toFun, by simp, fun _ hg ↦ by simp [hg]⟩

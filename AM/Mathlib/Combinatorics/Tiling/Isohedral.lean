@@ -6,6 +6,7 @@ Authors: Joseph Myers
 module
 
 public import AM.Mathlib.Combinatorics.Tiling.Disjoint
+public import AM.Mathlib.Combinatorics.Tiling.TileProperties
 public import AM.Mathlib.Combinatorics.Tiling.Union
 public import AM.Mathlib.GroupTheory.GroupAction.IndexedFamily.SymmetryGroup
 public import Mathlib.GroupTheory.GroupAction.Basic
@@ -273,7 +274,7 @@ def quotientPointOfquotientTilePoint (t : ιₜ → PlacedTile ps) :
   rfl
 
 lemma surjective_quotientPlacedTileOfquotientTilePoint {t : ιₜ → PlacedTile ps}
-    (h : ∀ i, (t i : Set X).Nonempty) :
+    (h : TilesNonempty t) :
     Surjective (quotientPlacedTileOfquotientTilePoint t) := by
   intro x
   induction x using Quotient.inductionOn with
@@ -346,7 +347,7 @@ lemma finite_preimage_quotientPointOfquotientTilePoint {t : ιₜ → PlacedTile
   exact Set.finite_range _
 
 lemma finite_quotient_tilePoint_of_isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile ps}
-    (h : isohedralNumber G t < ℵ₀) (hf : ∀ i, (t i : Set X).Finite) :
+    (h : isohedralNumber G t < ℵ₀) (hf : TilesFinite t) :
     Finite (MulAction.orbitRel.Quotient (symmetryGroup G t)
       {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}) := by
   rw [← Set.finite_univ_iff, ← Set.preimage_univ (f := quotientPlacedTileOfquotientTilePoint t),
@@ -362,7 +363,7 @@ lemma finite_quotient_tilePoint_of_isohedralNumber_lt_aleph0 {t : ιₜ → Plac
 lemma isohedralNumber_lt_aleph0_of_finite_quotient_tilePoint {t : ιₜ → PlacedTile ps}
     (hf : Finite (MulAction.orbitRel.Quotient (symmetryGroup G t)
       {x : Prod (Set.range t) X // x.2 ∈ (x.1 : PlacedTile ps)}))
-    (hn : ∀ i, (t i : Set X).Nonempty) : isohedralNumber G t < ℵ₀ := by
+    (hn : TilesNonempty t) : isohedralNumber G t < ℵ₀ := by
   rw [isohedralNumber_lt_aleph0_iff]
   rw [← Set.finite_univ_iff] at hf ⊢
   exact Set.Finite.of_surjOn (quotientPlacedTileOfquotientTilePoint t)
