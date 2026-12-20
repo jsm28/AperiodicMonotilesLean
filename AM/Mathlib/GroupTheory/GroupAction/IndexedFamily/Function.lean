@@ -5,8 +5,10 @@ Authors: Joseph Myers
 -/
 module
 
+public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.Algebra.Group.Action.Prod
-public import Mathlib.Combinatorics.Tiling.Tile
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.GroupTheory.GroupAction.Defs
 
 /-!
 # Bundled functions on tilings
@@ -32,7 +34,7 @@ action of group elements in `H` on both the value from `Y` and the family of val
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace IndexedFamily
 
 open Function
 open scoped Pointwise
@@ -454,4 +456,4 @@ lemma toVarTileSetFunction_ofLE (f : TileSetFunction X α H) {H' : Subgroup G} (
 
 end TileSetFunction
 
-end DiscreteTiling
+end IndexedFamily

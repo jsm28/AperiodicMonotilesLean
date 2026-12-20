@@ -5,9 +5,10 @@ Authors: Joseph Myers
 -/
 module
 
-public import Mathlib.Combinatorics.Tiling.Tile
+public import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.SetTheory.Cardinal.Order
 
+import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 import Mathlib.SetTheory.Cardinal.Basic
 
 /-!
@@ -29,7 +30,7 @@ This file defines a type for the number of copies of each possible tile in an in
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace IndexedFamily
 
 open Function
 open scoped Cardinal Pointwise
@@ -154,4 +155,4 @@ lemma cardTiles_smul (g : G) (t : ιₜ → X) : cardTiles (g • t) = g • (ca
   simp_rw [TileSetCard.smul_apply, cardTiles_apply, h, Set.preimage_comp, Set.preimage_smul,
     Set.smul_set_singleton]
 
-end DiscreteTiling
+end IndexedFamily

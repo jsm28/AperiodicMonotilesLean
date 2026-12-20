@@ -5,8 +5,8 @@ Authors: Joseph Myers
 -/
 module
 
-public import AM.Mathlib.Combinatorics.Tiling.Function
 public import AM.Mathlib.Combinatorics.Tiling.Patch
+public import AM.Mathlib.GroupTheory.GroupAction.IndexedFamily.Function
 
 import Mathlib.Logic.Equiv.Pairwise
 
@@ -46,7 +46,7 @@ noncomputable section
 
 namespace DiscreteTiling
 
-open Function
+open Function IndexedFamily
 open scoped Pointwise
 
 variable {G X ιₚ : Type*} [Group G] [MulAction G X]

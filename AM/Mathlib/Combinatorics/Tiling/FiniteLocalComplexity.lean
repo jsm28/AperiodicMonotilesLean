@@ -37,7 +37,7 @@ noncomputable section
 
 namespace DiscreteTiling
 
-open Function
+open Function IndexedFamily
 open scoped Pointwise
 
 variable {G X ιₚ : Type*} [Group G] [MulAction G X]
