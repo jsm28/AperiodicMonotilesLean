@@ -70,9 +70,9 @@ lemma coe_patch (t : ιₜ → PlacedTile ps) (s : Set X) : ↑(patch t s) = ↑
     patch t s i = t i :=
   rfl
 
-lemma cardTiles_patch_apply_of_inter_nonempty (t : ιₜ → PlacedTile ps) {s : Set X}
-    {pt : PlacedTile ps} (h : (s ∩ pt).Nonempty) : cardTiles (patch t s) pt = #(↑t ⁻¹' {pt}) := by
-  rw [cardTiles_apply, Cardinal.eq]
+lemma cardFibers_patch_apply_of_inter_nonempty (t : ιₜ → PlacedTile ps) {s : Set X}
+    {pt : PlacedTile ps} (h : (s ∩ pt).Nonempty) : cardFibers (patch t s) pt = #(↑t ⁻¹' {pt}) := by
+  rw [cardFibers_apply, Cardinal.eq]
   let f : (patch t s) ⁻¹' {pt} → t ⁻¹' {pt} := fun ⟨⟨i, _⟩, hi'⟩ ↦ ⟨i, hi'⟩
   refine ⟨Equiv.ofBijective f ⟨fun i j h ↦ ?_, fun i ↦ ⟨⟨⟨i, ?_⟩, ?_⟩, rfl⟩⟩⟩
   · simpa [coe_patch, ← Subtype.ext_iff, f] using h
@@ -80,9 +80,9 @@ lemma cardTiles_patch_apply_of_inter_nonempty (t : ιₜ → PlacedTile ps) {s :
     exact i.property
   · exact i.property
 
-lemma cardTiles_patch_apply_of_inter_eq_empty (t : ιₜ → PlacedTile ps) {s : Set X}
-    {pt : PlacedTile ps} (h : (s ∩ pt) = ∅) : cardTiles (patch t s) pt = 0 := by
-  rw [cardTiles_apply, Cardinal.mk_eq_zero_iff]
+lemma cardFibers_patch_apply_of_inter_eq_empty (t : ιₜ → PlacedTile ps) {s : Set X}
+    {pt : PlacedTile ps} (h : (s ∩ pt) = ∅) : cardFibers (patch t s) pt = 0 := by
+  rw [cardFibers_apply, Cardinal.mk_eq_zero_iff]
   simp only [coe_patch, isEmpty_subtype, Set.mem_preimage, comp_apply, Set.mem_singleton_iff,
              Subtype.forall]
   rintro i hne rfl
@@ -101,11 +101,11 @@ lemma patch_comp_subtypeEquivRight (t : ιₜ → PlacedTile ps) {s₁ s₂ : Se
     (patch t s₁) ∘ (Equiv.subtypeEquivRight h) = patch t s₂ :=
   rfl
 
-@[simp] lemma cardTiles_patch_comp_of_equivLike (t : ιᵤ → PlacedTile ps) (s : Set X) (e : Eᵤ) :
-    cardTiles (patch (t ∘ e) s) = cardTiles (patch t s) := by
-  change cardTiles (patch (t ∘ (e : ιᵤ' ≃ ιᵤ)) s) = _
+@[simp] lemma cardFibers_patch_comp_of_equivLike (t : ιᵤ → PlacedTile ps) (s : Set X) (e : Eᵤ) :
+    cardFibers (patch (t ∘ e) s) = cardFibers (patch t s) := by
+  change cardFibers (patch (t ∘ (e : ιᵤ' ≃ ιᵤ)) s) = _
   rw [← patch_comp_subtypeEquiv]
-  exact cardTiles_comp_of_equivLike _ _
+  exact cardFibers_comp_of_equivLike _ _
 
 lemma range_patch (t : ιₜ → PlacedTile ps) (s : Set X) :
     Set.range (patch t s) = t '' {i | (s ∩ t i).Nonempty} := by
@@ -135,13 +135,13 @@ lemma smul_patch (g : G) (t : ιₜ → PlacedTile ps) (s : Set X) :
     (g • (patch t s)) ∘ (smulPatchEquiv g t s) = patch (g • t) (g • s) :=
   rfl
 
-@[simp] lemma cardTiles_smul_patch (g : G) (t : ιₜ → PlacedTile ps) (s : Set X) :
-    cardTiles (patch (g • t) (g • s)) = cardTiles (g • (patch t s)) := by
-  rw [← smul_patch, cardTiles_smul, cardTiles_comp_of_equivLike, cardTiles_smul]
+@[simp] lemma cardFibers_smul_patch (g : G) (t : ιₜ → PlacedTile ps) (s : Set X) :
+    cardFibers (patch (g • t) (g • s)) = cardFibers (g • (patch t s)) := by
+  rw [← smul_patch, cardFibers_smul, cardFibers_comp_of_equivLike, cardFibers_smul]
 
-lemma cardTiles_patch_le (t : ιₜ → PlacedTile ps) (s : Set X) :
-    cardTiles (patch t s) ≤ cardTiles t :=
-  cardTiles_comp_le_of_injective t Subtype.val_injective
+lemma cardFibers_patch_le (t : ιₜ → PlacedTile ps) (s : Set X) :
+    cardFibers (patch t s) ≤ cardFibers t :=
+  cardFibers_comp_le_of_injective t Subtype.val_injective
 
 lemma union_patch (t : ιₜ → PlacedTile ps) (s : Set X) :
     ⋃ i, (patch t s i : Set X) = ⋃ (i) (_ : (s ∩ t i).Nonempty), (t i : Set X) :=
@@ -164,38 +164,38 @@ lemma patch_patch_comp (t : ιₜ → PlacedTile ps) {s₁ s₂ : Set X} (h : s�
     (patch t s₂) ∘ (patchPatchEquiv t h) = patch (patch t s₁) s₂ :=
   rfl
 
-lemma cardTiles_patch_le_of_subset (t : ιₜ → PlacedTile ps) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
-    cardTiles (patch t s₂) ≤ cardTiles (patch t s₁) := by
-  rw [← cardTiles_comp_of_equivLike _ (patchPatchEquiv t h), patch_patch_comp t h]
-  exact cardTiles_patch_le _ _
+lemma cardFibers_patch_le_of_subset (t : ιₜ → PlacedTile ps) {s₁ s₂ : Set X} (h : s₂ ⊆ s₁) :
+    cardFibers (patch t s₂) ≤ cardFibers (patch t s₁) := by
+  rw [← cardFibers_comp_of_equivLike _ (patchPatchEquiv t h), patch_patch_comp t h]
+  exact cardFibers_patch_le _ _
 
-lemma cardTiles_patch_union (t : ιₜ → PlacedTile ps) (s₁ s₂ : Set X) :
-    cardTiles (patch t (s₁ ∪ s₂)) = cardTiles (patch t s₁) ⊔ cardTiles (patch t s₂) := by
+lemma cardFibers_patch_union (t : ιₜ → PlacedTile ps) (s₁ s₂ : Set X) :
+    cardFibers (patch t (s₁ ∪ s₂)) = cardFibers (patch t s₁) ⊔ cardFibers (patch t s₂) := by
   ext pt
-  rw [TileSetCard.coe_sup, Pi.sup_apply]
+  rw [CardFibers.coe_sup, Pi.sup_apply]
   rcases Set.eq_empty_or_nonempty (s₁ ∩ pt) with h₁ | h₁
-  · rw [cardTiles_patch_apply_of_inter_eq_empty t h₁]
+  · rw [cardFibers_patch_apply_of_inter_eq_empty t h₁]
     rcases Set.eq_empty_or_nonempty (s₂ ∩ pt) with h₂ | h₂
-    · rw [cardTiles_patch_apply_of_inter_eq_empty t h₂]
+    · rw [cardFibers_patch_apply_of_inter_eq_empty t h₂]
       have h₁₂ : (s₁ ∪ s₂) ∩ pt = ∅ := by simp [Set.union_inter_distrib_right, h₁, h₂]
-      rw [cardTiles_patch_apply_of_inter_eq_empty t h₁₂]
+      rw [cardFibers_patch_apply_of_inter_eq_empty t h₁₂]
       simp
-    · rw [cardTiles_patch_apply_of_inter_nonempty t h₂]
+    · rw [cardFibers_patch_apply_of_inter_nonempty t h₂]
       have h₁₂ : ((s₁ ∪ s₂) ∩ pt).Nonempty :=
         h₂.mono (Set.inter_subset_inter_left _ Set.subset_union_right)
-      rw [cardTiles_patch_apply_of_inter_nonempty t h₁₂]
+      rw [cardFibers_patch_apply_of_inter_nonempty t h₁₂]
       simp
-  · rw [cardTiles_patch_apply_of_inter_nonempty t h₁]
+  · rw [cardFibers_patch_apply_of_inter_nonempty t h₁]
     rcases Set.eq_empty_or_nonempty (s₂ ∩ pt) with h₂ | h₂
-    · rw [cardTiles_patch_apply_of_inter_eq_empty t h₂]
+    · rw [cardFibers_patch_apply_of_inter_eq_empty t h₂]
       have h₁₂ : ((s₁ ∪ s₂) ∩ pt).Nonempty :=
         h₁.mono (Set.inter_subset_inter_left _ Set.subset_union_left)
-      rw [cardTiles_patch_apply_of_inter_nonempty t h₁₂]
+      rw [cardFibers_patch_apply_of_inter_nonempty t h₁₂]
       simp
-    · rw [cardTiles_patch_apply_of_inter_nonempty t h₂]
+    · rw [cardFibers_patch_apply_of_inter_nonempty t h₂]
       have h₁₂ : ((s₁ ∪ s₂) ∩ pt).Nonempty :=
         h₁.mono (Set.inter_subset_inter_left _ Set.subset_union_left)
-      rw [cardTiles_patch_apply_of_inter_nonempty t h₁₂]
+      rw [cardFibers_patch_apply_of_inter_nonempty t h₁₂]
       simp
 
 end DiscreteTiling
