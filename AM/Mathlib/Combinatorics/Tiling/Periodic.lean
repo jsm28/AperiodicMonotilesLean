@@ -28,10 +28,10 @@ admits a tiling but not a weakly periodic tiling.
 
 ## Main definitions
 
-* `StronglyPeriodic`: A `TileSetFunction` for the property of a family of tiles being strongly
+* `StronglyPeriodic`: A `CompSMulInvarFn` for the property of a family of tiles being strongly
 periodic.
 
-* `WeaklyPeriodic n`: A `TileSetFunction` for the property of a family of tiles being weakly
+* `WeaklyPeriodic n`: A `CompSMulInvarFn` for the property of a family of tiles being weakly
 `n`-periodic.
 
 * `Protoset.WeaklyAperiodic`: The property of a protoset being weakly aperiodic.
@@ -60,7 +60,7 @@ variable {G X ιₚ ιₜ : Type*} [Group G] [MulAction G X] {ps : Protoset G X 
 
 /-- Whether a family of tiles is strongly periodic: that is, whether its symmetry group has only
 finitely many orbits of points of `X` under its action. -/
-def StronglyPeriodic : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def StronglyPeriodic : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦
      Finite <| MulAction.orbitRel.Quotient (symmetryGroup G t) X,
    by
@@ -188,7 +188,7 @@ lemma stronglyPeriodic_iff_isohedralNumber_lt_aleph0 {t : ιₜ → PlacedTile p
 
 /-- Whether a family of tiles is `n`-weakly periodic: that is, whether its symmetry group has a
 `ℤ^n` subgroup. -/
-def WeaklyPeriodic (n : ℕ) : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def WeaklyPeriodic (n : ℕ) : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦
      ∃ f : (Fin n → Multiplicative ℤ) →* symmetryGroup G t, Injective f,
    by
@@ -345,16 +345,16 @@ variable {H : Subgroup G}
 variable (ιₜ) in
 /-- Whether `ps` is weakly aperiodic (for `ιₜ → PlacedTile ps` that satisfy the property `p`); that
 is, whether it has such a family of tiles, but none is strongly periodic. -/
-def WeaklyAperiodic (p : TileSetFunction (PlacedTile ps) Prop H) : Prop :=
+def WeaklyAperiodic (p : CompSMulInvarFn (PlacedTile ps) Prop H) : Prop :=
   (∃ t : ιₜ → PlacedTile ps, p t) ∧ ∀ t : ιₜ → PlacedTile ps, p t → ¬ StronglyPeriodic t
 
 variable (ιₜ) in
 /-- Whether `ps` is strongly aperiodic (for `ιₜ → PlacedTile ps` that satisfy the property `p`);
 that is, whether it has such a family of tiles, but none is weakly periodic. -/
-def StronglyAperiodic (p : TileSetFunction (PlacedTile ps) Prop H) : Prop :=
+def StronglyAperiodic (p : CompSMulInvarFn (PlacedTile ps) Prop H) : Prop :=
   (∃ t : ιₜ → PlacedTile ps, p t) ∧ ∀ t : ιₜ → PlacedTile ps, p t → ¬ WeaklyPeriodic 1 t
 
-lemma WeaklyAperiodic.aleph0_le_isohedralNumber {p : TileSetFunction (PlacedTile ps) Prop H}
+lemma WeaklyAperiodic.aleph0_le_isohedralNumber {p : CompSMulInvarFn (PlacedTile ps) Prop H}
     (h : ps.WeaklyAperiodic ιₜ p) (hf : ∀ i, (ps i : Set X).Finite)
     (hu : ∀ t : ιₜ → PlacedTile ps, p t → UnionEqUniv t) : ℵ₀ ≤ ps.isohedralNumber ιₜ p := by
   rw [le_isohedralNumber_iff Cardinal.aleph0_ne_zero]
@@ -365,7 +365,7 @@ lemma WeaklyAperiodic.aleph0_le_isohedralNumber {p : TileSetFunction (PlacedTile
   refine hnp t hpt (stronglyPeriodic_of_isohedralNumber_lt_aleph0 hi
     (tilesFinite_of_forall_finite t hf) (hu t hpt))
 
-lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : TileSetFunction (PlacedTile ps) Prop H}
+lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : CompSMulInvarFn (PlacedTile ps) Prop H}
     (h : ℵ₀ ≤ ps.isohedralNumber ιₜ p)
     (hf : ∀ t : ιₜ → PlacedTile ps, p t → FiniteDistinctIntersections t)
     (hn : ∀ i, (ps i : Set X).Nonempty) : ps.WeaklyAperiodic ιₜ p := by
@@ -378,7 +378,7 @@ lemma weaklyAperiodic_of_aleph0_le_isohedralNumber {p : TileSetFunction (PlacedT
   refine StronglyPeriodic.isohedralNumber_lt_aleph0 hp (hf t hpt)
     (tilesNonempty_of_forall_nonempty t hn)
 
-lemma weaklyAperiodic_iff_aleph0_le_isohedralNumber {p : TileSetFunction (PlacedTile ps) Prop H}
+lemma weaklyAperiodic_iff_aleph0_le_isohedralNumber {p : CompSMulInvarFn (PlacedTile ps) Prop H}
     (ht : ∀ t : ιₜ → PlacedTile ps, p t → IsTiling t) (hf : ∀ i, (ps i : Set X).Finite)
     (hn : ∀ i, (ps i : Set X).Nonempty) : ps.WeaklyAperiodic ιₜ p ↔ ℵ₀ ≤ ps.isohedralNumber ιₜ p :=
   ⟨fun h ↦ h.aleph0_le_isohedralNumber hf fun t hpt ↦ IsTiling.unionEqUniv (ht t hpt),

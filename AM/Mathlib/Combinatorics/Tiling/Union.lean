@@ -19,10 +19,10 @@ This file defines properties of unions of tiles in a discrete context.
 
 ## Main definitions
 
-* `UnionEq s`: A `VarTileSetFunction` for whether the union of the tiles of a family is the
+* `UnionEq s`: A `VarCompSMulInvarFn` for whether the union of the tiles of a family is the
 set `s`.
 
-* `UnionEqUniv`: A `TileSetFunction` for whether the union of the tiles of a family is the
+* `UnionEqUniv`: A `CompSMulInvarFn` for whether the union of the tiles of a family is the
 whole of `X`.
 
 ## References
@@ -44,7 +44,7 @@ variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ ιₜ' : Type*}
 
 /-- Whether the union of the tiles of `t` is the set `s`. -/
-def UnionEq : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def UnionEq : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ (⋃ i, (t i : Set X)) = s,
    by
      intro ιₜ ιₜ' f s t
@@ -78,21 +78,21 @@ lemma UnionEq.exists_mem_mem_iff {t : ιₜ → PlacedTile ps} {s : Set X} (h : 
 lemma unionEq_smul_set_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     UnionEq (g • s) t ↔ UnionEq s (g⁻¹ • t) := by
   nth_rewrite 1 [← one_smul G t]
-  rw [← mul_inv_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← mul_inv_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 lemma unionEq_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     UnionEq s (g • t) ↔ UnionEq (g⁻¹ • s) t := by
   nth_rewrite 2 [← one_smul G t]
-  rw [← inv_mul_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← inv_mul_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 @[simp] lemma unionEq_empty [IsEmpty ιₜ] (t : ιₜ → PlacedTile ps) : UnionEq ∅ t := by
   simp [unionEq_iff]
 
 /-- Whether the union of the tiles of `t` is the whole of `X`. -/
-def UnionEqUniv : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
-  (UnionEq.toTileSetFunction Set.univ).ofLE (by simp)
+def UnionEqUniv : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+  (UnionEq.toCompSMulInvarFn Set.univ).ofLE (by simp)
 
 lemma unionEqUniv_iff {t : ιₜ → PlacedTile ps} : UnionEqUniv t ↔ (⋃ i, (t i : Set X)) = Set.univ :=
   Iff.rfl
@@ -121,7 +121,7 @@ lemma UnionEqUniv.exists_mem_mem {t : ιₜ → PlacedTile ps} (h : UnionEqUniv 
   unionEq_comp_iff_of_surjective h
 
 /-- Whether the union of the tiles of `t` is a subset of the set `s`. -/
-def UnionSubset : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def UnionSubset : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ (⋃ i, (t i : Set X)) ⊆ s,
    by
      intro ιₜ ιₜ' f s t
@@ -154,13 +154,13 @@ lemma unionSubset_iff' {t : ιₜ → PlacedTile ps} {s : Set X} :
 lemma unionSubset_smul_set_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     UnionSubset (g • s) t ↔ UnionSubset s (g⁻¹ • t) := by
   nth_rewrite 1 [← one_smul G t]
-  rw [← mul_inv_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← mul_inv_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 lemma unionSubset_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     UnionSubset s (g • t) ↔ UnionSubset (g⁻¹ • s) t := by
   nth_rewrite 2 [← one_smul G t]
-  rw [← inv_mul_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← inv_mul_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 @[simp] lemma unionSubset_empty [IsEmpty ιₜ] (t : ιₜ → PlacedTile ps) : UnionSubset ∅ t := by
@@ -170,7 +170,7 @@ lemma unionSubset_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : 
   simp [unionSubset_iff]
 
 /-- Whether the union of the tiles of `t` contains the set `s`. -/
-def SubsetUnion : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def SubsetUnion : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ s ⊆ ⋃ i, (t i : Set X),
    by
      intro ιₜ ιₜ' f s t
@@ -204,13 +204,13 @@ lemma subsetUnion_iff' {t : ιₜ → PlacedTile ps} {s : Set X} :
 lemma subsetUnion_smul_set_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     SubsetUnion (g • s) t ↔ SubsetUnion s (g⁻¹ • t) := by
   nth_rewrite 1 [← one_smul G t]
-  rw [← mul_inv_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← mul_inv_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 lemma subsetUnion_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     SubsetUnion s (g • t) ↔ SubsetUnion (g⁻¹ • s) t := by
   nth_rewrite 2 [← one_smul G t]
-  rw [← inv_mul_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← inv_mul_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 @[simp] lemma subsetUnion_empty (t : ιₜ → PlacedTile ps) : SubsetUnion ∅ t := by
@@ -224,7 +224,7 @@ variable (G X ps) in
 @[simp] lemma onPatch_subsetUnion :
     (SubsetUnion (G := G) (X := X) (ps := ps)).onPatch = SubsetUnion := by
   ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, subsetUnion_iff, patch_apply]
+  simp only [VarCompSMulInvarFn.onPatch_apply, subsetUnion_iff, patch_apply]
   refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
   · replace h := Set.mem_of_mem_of_subset hx h
     rw [Set.mem_iUnion] at h ⊢

@@ -15,9 +15,9 @@ This file defines when tiles in a discrete context make a tiling of the whole sp
 
 ## Main definitions
 
-* `IsTilingOf s`: A `VarTileSetFunction` for whether a family is a tiling of the set `s`.
+* `IsTilingOf s`: A `VarCompSMulInvarFn` for whether a family is a tiling of the set `s`.
 
-* `IsTiling`: A `TileSetFunction` for whether a family is a tiling of `X`.
+* `IsTiling`: A `CompSMulInvarFn` for whether a family is a tiling of `X`.
 
 ## References
 
@@ -38,8 +38,8 @@ variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ : Type*}
 
 /-- Whether `t` is a tiling of the set `s`. -/
-def IsTilingOf : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
-  (TilesDisjoint.toVarTileSetFunction (Set X)).comp₂ UnionEq (· ∧ ·)
+def IsTilingOf : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+  (TilesDisjoint.toVarCompSMulInvarFn (Set X)).comp₂ UnionEq (· ∧ ·)
 
 lemma isTilingOf_iff {t : ιₜ → PlacedTile ps} {s : Set X} : IsTilingOf s t ↔
     (Pairwise fun i j ↦ Disjoint (t i : Set X) (t j)) ∧ (⋃ i, (t i : Set X)) = s :=
@@ -65,20 +65,20 @@ lemma isTilingOf_iff_of_injective {t : ιₜ → PlacedTile ps} {s : Set X} (h :
 lemma isTilingOf_smul_set_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     IsTilingOf (g • s) t ↔ IsTilingOf s (g⁻¹ • t) := by
   nth_rewrite 1 [← one_smul G t]
-  rw [← mul_inv_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← mul_inv_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 lemma isTilingOf_smul_tiles_iff {s : Set X} {t : ιₜ → PlacedTile ps} {g : G} :
     IsTilingOf s (g • t) ↔ IsTilingOf (g⁻¹ • s) t := by
   nth_rewrite 2 [← one_smul G t]
-  rw [← inv_mul_cancel g, mul_smul, VarTileSetFunction.smul_iff]
+  rw [← inv_mul_cancel g, mul_smul, VarCompSMulInvarFn.smul_iff]
   exact Subgroup.mem_top _
 
 @[simp] lemma isTilingOf_empty [IsEmpty ιₜ] (t : ιₜ → PlacedTile ps) : IsTilingOf ∅ t := by
   simp [isTilingOf_iff, Subsingleton.pairwise]
 
 /-- Whether `t` is a tiling of the whole of `X`. -/
-def IsTiling : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def IsTiling : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   TilesDisjoint.comp₂ (UnionEqUniv) (· ∧ ·)
 
 lemma isTiling_iff {t : ιₜ → PlacedTile ps} : IsTiling t ↔

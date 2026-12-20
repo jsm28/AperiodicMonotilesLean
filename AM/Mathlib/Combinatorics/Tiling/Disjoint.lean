@@ -17,21 +17,21 @@ This file defines disjointness properties for tiles in a discrete context.
 
 ## Main definitions
 
-* `TilesDisjoint`: A `TileSetFunction` for whether the tiles of a family are disjoint.
+* `TilesDisjoint`: A `CompSMulInvarFn` for whether the tiles of a family are disjoint.
 
-* `TilesDisjointOn s`: A `VarTileSetFunction` for whether the tiles of a family are disjoint
+* `TilesDisjointOn s`: A `VarCompSMulInvarFn` for whether the tiles of a family are disjoint
 within the set `s`.
 
-* `FiniteIntersections`: A `TileSetFunction` for whether only finitely many of the
+* `FiniteIntersections`: A `CompSMulInvarFn` for whether only finitely many of the
 tiles of a family contain any point.
 
-* `FiniteIntersectionsOn s`: A `VarTileSetFunction` for whether only finitely many of
+* `FiniteIntersectionsOn s`: A `VarCompSMulInvarFn` for whether only finitely many of
 the tiles of a family contain any point of `s`.
 
-* `FiniteDistinctIntersections`: A `TileSetFunction` for whether only finitely many
+* `FiniteDistinctIntersections`: A `CompSMulInvarFn` for whether only finitely many
 distinct tiles of a family contain any point.
 
-* `FiniteDistinctIntersectionsOn s`: A `VarTileSetFunction` for whether only finitely
+* `FiniteDistinctIntersectionsOn s`: A `VarCompSMulInvarFn` for whether only finitely
 many distinct tiles of a family contain any point of `s`.
 
 ## References
@@ -54,7 +54,7 @@ variable {ps : Protoset G X ιₚ} {ιₜ ιₜ' F : Type*}
 variable [FunLike F ιₜ' ιₜ] [EmbeddingLike F ιₜ' ιₜ]
 
 /-- Whether the tiles of `t` are pairwise disjoint. -/
-def TilesDisjoint : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def TilesDisjoint : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ Pairwise fun i j ↦ Disjoint (t i : Set X) (t j),
    by
      intro ιₜ ιₜ' f t
@@ -100,7 +100,7 @@ lemma TilesDisjoint.patch {t : ιₜ → PlacedTile ps} (hd : TilesDisjoint t) (
   TilesDisjoint.restrict hd _
 
 /-- Whether the tiles of `t` are pairwise disjoint within the set `s`. -/
-def TilesDisjointOn : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def TilesDisjointOn : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ Pairwise fun i j ↦
      Disjoint ((t i : Set X) ∩ s) ((t j : Set X) ∩ s),
    by
@@ -150,7 +150,7 @@ variable (G X ps) in
 @[simp] lemma onPatch_tilesDisjointOn :
     (TilesDisjointOn (G := G) (X := X) (ps := ps)).onPatch = TilesDisjointOn := by
   ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, tilesDisjointOn_iff, patch_apply]
+  simp only [VarCompSMulInvarFn.onPatch_apply, tilesDisjointOn_iff, patch_apply]
   refine ⟨fun h i' j' hi'j' _ _ _ ↦ ?_, fun h i j hij _ _ _ ↦ ?_⟩
   · rcases Set.eq_empty_or_nonempty (t i' ∩ s) with hi'n | hi'n
     · simp_all
@@ -164,7 +164,7 @@ variable (G X ps) in
     grind
 
 /-- Whether only finitely many tiles of `t` contain any point. -/
-def FiniteIntersections : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def FiniteIntersections : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ ∀ x, {i | x ∈ t i}.Finite,
    by
      intro ιₜ ιₜ' f t
@@ -218,7 +218,7 @@ protected lemma FiniteIntersections.patch {t : ιₜ → PlacedTile ps}
   FiniteIntersections.restrict hfi _
 
 /-- Whether only finitely many tiles of `t` contain any point of `s`. -/
-def FiniteIntersectionsOn : VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def FiniteIntersectionsOn : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ ∀ x ∈ s, {i | x ∈ t i}.Finite,
    by
      intro ιₜ ιₜ' f s t
@@ -289,7 +289,7 @@ variable (G X ps) in
     (FiniteIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
       FiniteIntersectionsOn := by
   ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, finiteIntersectionsOn_iff, patch_apply]
+  simp only [VarCompSMulInvarFn.onPatch_apply, finiteIntersectionsOn_iff, patch_apply]
   refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
   · refine ((h x hx).image Subtype.val).subset ?_
     convert Set.Subset.rfl using 1
@@ -303,7 +303,7 @@ variable (G X ps) in
       (Set.injOn_of_injective Subtype.val_injective)
 
 /-- Whether only finitely many distinct tiles of `t` contain any point. -/
-def FiniteDistinctIntersections : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+def FiniteDistinctIntersections : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (t : ιₜ → PlacedTile ps) ↦ ∀ x, {pt | pt ∈ Set.range t ∧ x ∈ pt}.Finite,
    by simp,
    by
@@ -378,7 +378,7 @@ protected lemma FiniteDistinctIntersections.patch {t : ιₜ → PlacedTile ps}
 
 /-- Whether only finitely many distinct tiles of `t` contain any point of `s`. -/
 def FiniteDistinctIntersectionsOn :
-    VarTileSetFunction (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+    VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G) :=
   ⟨fun {ιₜ : Type*} (s : Set X) (t : ιₜ → PlacedTile ps) ↦ ∀ x ∈ s,
      {pt | pt ∈ Set.range t ∧ x ∈ pt}.Finite,
    by simp,
@@ -466,7 +466,7 @@ variable (G X ps) in
     (FiniteDistinctIntersectionsOn (G := G) (X := X) (ps := ps)).onPatch =
       FiniteDistinctIntersectionsOn := by
   ext ιₜ s t
-  simp only [VarTileSetFunction.onPatch_apply, finiteDistinctIntersectionsOn_iff,
+  simp only [VarCompSMulInvarFn.onPatch_apply, finiteDistinctIntersectionsOn_iff,
     mem_patch_iff]
   refine ⟨fun h x hx ↦ ?_, fun h x hx ↦ ?_⟩
   · convert h x hx using 3 with pt

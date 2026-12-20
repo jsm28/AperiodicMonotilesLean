@@ -16,9 +16,9 @@ tiles only.
 
 ## Main definitions
 
-* `TilesNonempty`: A `TileSetFunction` for whether all the tiles are nonempty.
+* `TilesNonempty`: A `CompSMulInvarFn` for whether all the tiles are nonempty.
 
-* `TilesFinite`: A `TileSetFunction` for whether all the tiles are finite.
+* `TilesFinite`: A `CompSMulInvarFn` for whether all the tiles are finite.
 -/
 
 @[expose] public section
@@ -35,8 +35,8 @@ variable {G X ιₚ : Type*} [Group G] [MulAction G X]
 variable {ps : Protoset G X ιₚ} {ιₜ ιₜ' : Type*}
 
 /-- Whether the tiles of `t` are nonempty. -/
-def TilesNonempty : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
-  TileSetFunction.ForallValues (fun pt ↦ (pt : Set X).Nonempty) (by simp)
+def TilesNonempty : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+  CompSMulInvarFn.ForallValues (fun pt ↦ (pt : Set X).Nonempty) (by simp)
 
 lemma tilesNonempty_iff {t : ιₜ → PlacedTile ps} : TilesNonempty t ↔ ∀ i, (t i : Set X).Nonempty :=
   Iff.rfl
@@ -48,8 +48,8 @@ lemma tilesNonempty_of_forall_nonempty (t : ιₜ → PlacedTile ps) (h : ∀ i,
   exact h _
 
 /-- Whether the tiles of `t` are finite. -/
-def TilesFinite : TileSetFunction (PlacedTile ps) Prop (⊤ : Subgroup G) :=
-  TileSetFunction.ForallValues (fun pt ↦ (pt : Set X).Finite) (by simp)
+def TilesFinite : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
+  CompSMulInvarFn.ForallValues (fun pt ↦ (pt : Set X).Finite) (by simp)
 
 lemma tilesFinite_iff {t : ιₜ → PlacedTile ps} : TilesFinite t ↔ ∀ i, (t i : Set X).Finite :=
   Iff.rfl
