@@ -195,9 +195,9 @@ def WeaklyPeriodic (n : ℕ) : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgr
      refine fun {ιₜ ιₜ'} (e t) ↦ ?_
      simp only [eq_iff_iff]
      refine ⟨fun ⟨f, hf⟩ ↦ ?_, fun ⟨f, hf⟩ ↦ ?_⟩
-     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e.symm)).toMonoidHom.comp f, ?_⟩
+     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e)).toMonoidHom.comp f, ?_⟩
        simpa [Injective] using hf
-     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e.symm).symm).toMonoidHom.comp f,
+     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e).symm).toMonoidHom.comp f,
                ?_⟩
        simpa [Injective] using hf,
    by

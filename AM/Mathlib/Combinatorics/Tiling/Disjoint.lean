@@ -59,7 +59,7 @@ def TilesDisjoint : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :=
    by
      intro ιₜ ιₜ' f t
      simp only [eq_iff_iff]
-     convert EquivLike.pairwise_comp_iff f.symm _
+     convert EquivLike.pairwise_comp_iff f _
      rfl,
    by simp [Pi.smul_apply]⟩
 
@@ -106,7 +106,7 @@ def TilesDisjointOn : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Sub
    by
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
-     convert EquivLike.pairwise_comp_iff f.symm _
+     convert EquivLike.pairwise_comp_iff f _
      rfl,
    by simp [← Set.smul_set_inter]⟩
 
@@ -171,8 +171,8 @@ def FiniteIntersections : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G
      refine forall_congr ?_
      simp only [eq_iff_iff]
      intro x
-     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f)) using 2
-     exact Equiv.setOfPred_apply_symm_eq_image_setOfPred f fun i ↦ x ∈ t i,
+     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f.symm)) using 2
+     exact Equiv.setOfPred_apply_symm_eq_image_setOfPred f.symm fun i ↦ x ∈ t i,
    by
      intro ιₜ g t _
      simp only [eq_iff_iff]
@@ -224,8 +224,8 @@ def FiniteIntersectionsOn : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
      refine forall₂_congr (fun x _ ↦ ?_)
-     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f)) using 2
-     exact Equiv.setOfPred_apply_symm_eq_image_setOfPred f fun i ↦ x ∈ t i,
+     convert Set.finite_image_iff (Set.injOn_of_injective (EquivLike.injective f.symm)) using 2
+     exact Equiv.setOfPred_apply_symm_eq_image_setOfPred f.symm fun i ↦ x ∈ t i,
    by
      intro ιₜ g s t _
      simp only [eq_iff_iff]

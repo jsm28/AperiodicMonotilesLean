@@ -50,7 +50,7 @@ def UnionEq : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgroup G)
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
      convert Iff.rfl
-     exact f.symm.iSup_comp.symm,
+     exact f.iSup_comp.symm,
    by
      simp [← Set.smul_set_iUnion]⟩
 
@@ -127,7 +127,7 @@ def UnionSubset : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgrou
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
      convert Iff.rfl
-     exact f.symm.iSup_comp.symm,
+     exact f.iSup_comp.symm,
    by
      simp [← Set.smul_set_iUnion]⟩
 
@@ -176,7 +176,7 @@ def SubsetUnion : VarCompSMulInvarFn (Set X) (PlacedTile ps) Prop (⊤ : Subgrou
      intro ιₜ ιₜ' f s t
      simp only [eq_iff_iff]
      convert Iff.rfl
-     exact f.symm.iSup_comp.symm,
+     exact f.iSup_comp.symm,
    by
      simp [← Set.smul_set_iUnion]⟩
 
