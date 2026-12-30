@@ -35,7 +35,7 @@ whole of `X`.
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace Tiling
 
 open Function IndexedFamily
 open scoped Pointwise
@@ -235,4 +235,4 @@ variable (G X ps) in
     obtain ⟨i, hi⟩ := h
     exact ⟨⟨i, x, by grind⟩, by grind⟩
 
-end DiscreteTiling
+end Tiling

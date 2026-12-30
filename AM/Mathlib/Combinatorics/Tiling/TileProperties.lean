@@ -26,7 +26,7 @@ tiles only.
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace Tiling
 
 open Function IndexedFamily
 open scoped Pointwise
@@ -60,4 +60,4 @@ lemma tilesFinite_of_forall_finite (t : ιₜ → PlacedTile ps) (h : ∀ i, (ps
   rw [PlacedTile.coe_finite_iff]
   exact h _
 
-end DiscreteTiling
+end Tiling

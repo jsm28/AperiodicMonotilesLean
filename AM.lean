@@ -10,4 +10,3 @@ public import AM.Mathlib.Combinatorics.Tiling.Tiling
 public import AM.Mathlib.Combinatorics.Tiling.Union
 public import AM.Mathlib.GroupTheory.GroupAction.IndexedFamily.CardFibers
 public import AM.Mathlib.GroupTheory.GroupAction.IndexedFamily.Function
-public import AM.Mathlib.GroupTheory.GroupAction.IndexedFamily.SymmetryGroup

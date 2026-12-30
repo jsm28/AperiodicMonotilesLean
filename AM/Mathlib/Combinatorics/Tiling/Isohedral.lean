@@ -8,8 +8,8 @@ module
 public import AM.Mathlib.Combinatorics.Tiling.Disjoint
 public import AM.Mathlib.Combinatorics.Tiling.TileProperties
 public import AM.Mathlib.Combinatorics.Tiling.Union
-public import AM.Mathlib.GroupTheory.GroupAction.IndexedFamily.SymmetryGroup
 public import Mathlib.GroupTheory.GroupAction.Basic
+public import Mathlib.GroupTheory.GroupAction.IndexedFamily.SymmetryGroup
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.SetTheory.Cardinal.Finite
 
@@ -46,7 +46,7 @@ natural number.
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace Tiling
 
 open Function IndexedFamily
 open scoped Cardinal Pointwise
@@ -108,7 +108,7 @@ def smulOrbitEquiv (g : G) (t : ιₜ → X) :
       simp only [MulAction.mem_orbit_iff, Subtype.exists, Subtype.ext_iff]
       rcases h with ⟨a, ha, haa⟩
       change a • (y : X) = x at haa
-      refine ⟨g⁻¹ * a * g, mem_symmetryGroup_smul_iff'.1 ha, ?_⟩
+      refine ⟨g⁻¹ * a * g, mem_symmetryGroup_smul_iff.1 ha, ?_⟩
       change (g⁻¹ * a * g) • (g⁻¹ • (y : X)) = g⁻¹ • ↑x
       simpa [mul_smul] using haa)
   invFun pt := Quotient.liftOn' pt
@@ -120,7 +120,7 @@ def smulOrbitEquiv (g : G) (t : ιₜ → X) :
       simp only [MulAction.mem_orbit_iff, Subtype.exists, Subtype.ext_iff]
       rcases h with ⟨a, ha, haa⟩
       change a • (y : X) = x at haa
-      refine ⟨g * a * g⁻¹, (mem_symmetryGroup_smul_iff g).2 ha, ?_⟩
+      refine ⟨g * a * g⁻¹, (conj_mem_symmetryGroup_smul_iff g).2 ha, ?_⟩
       change (g * a * g⁻¹) • (g • (y : X)) = g • ↑x
       simpa [mul_smul] using haa)
   left_inv := by
@@ -148,8 +148,8 @@ def isohedralNumber : CompSMulInvarFn X Cardinal (⊤ : Subgroup G) :=
     refine fun {ιₜ ιₜ'} (f t) ↦
       Cardinal.eq.2 ⟨Quotient.congr (Set.equivOfEq (by simp)) fun x y ↦ ?_⟩
     simp_rw [MulAction.orbitRel_apply]
-    simp only [MulAction.mem_orbit_iff, Subtype.exists, symmetryGroup_comp,
-               Set.equivOfEq_apply, Subtype.ext_iff]
+    simp only [MulAction.mem_orbit_iff, Subtype.exists, symmetryGroup_comp_of_bijective,
+               f.bijective, Set.equivOfEq_apply, Subtype.ext_iff]
     exact Iff.rfl,
   fun {ιₜ g} (t _) ↦ Cardinal.eq.2 ⟨smulOrbitEquiv g t⟩⟩
 
@@ -294,7 +294,8 @@ lemma surjective_quotientPointOfquotientTilePoint {t : ιₜ → PlacedTile ps} 
 lemma preimage_quotientPlacedTileOfquotientTilePoint_eq_range {t : ιₜ → PlacedTile ps}
     (pt : Set.range t) : (quotientPlacedTileOfquotientTilePoint t) ⁻¹' {⟦pt⟧} =
       Set.range (fun x : {x // x ∈ (pt : PlacedTile ps)} ↦ ⟦⟨(pt, x), x.property⟩⟧) := by
-  refine Set.Subset.antisymm (fun x h ↦ ?_) (Set.range_subset_iff.2 fun x ↦ (Set.mem_singleton _))
+  refine Set.Subset.antisymm (fun x h ↦ ?_)
+    (Set.range_subset_iff.2 fun x ↦ (Set.mem_singleton_self _))
   rw [Set.mem_preimage] at h
   induction x using Quotient.inductionOn with
   | h pt' =>
@@ -314,7 +315,8 @@ lemma preimage_quotientPointOfquotientTilePoint_eq_range {t : ιₜ → PlacedTi
     quotientPointOfquotientTilePoint t ⁻¹' {⟦x⟧} =
       Set.range (fun pt : {pt // pt ∈ Set.range t ∧ x ∈ pt} ↦
         ⟦⟨(⟨pt, pt.property.1⟩, x), pt.property.2⟩⟧) := by
-  refine Set.Subset.antisymm (fun y h ↦ ?_) (Set.range_subset_iff.2 fun y ↦ (Set.mem_singleton _))
+  refine Set.Subset.antisymm (fun y h ↦ ?_)
+    (Set.range_subset_iff.2 fun y ↦ (Set.mem_singleton_self _))
   rw [Set.mem_preimage] at h
   induction y using Quotient.inductionOn with
   | h pt' =>
@@ -341,7 +343,7 @@ lemma finite_preimage_quotientPlacedTileOfquotientTilePoint {t : ιₜ → Place
 lemma finite_preimage_quotientPointOfquotientTilePoint {t : ιₜ → PlacedTile ps} (x : X)
     (h : FiniteDistinctIntersectionsOn {x} t) :
     (quotientPointOfquotientTilePoint t ⁻¹' {⟦x⟧}).Finite := by
-  have hf := (h x (Set.mem_singleton _)).to_subtype
+  have hf := (h x (Set.mem_singleton_self _)).to_subtype
   rw [Set.coe_ofPred] at hf
   rw [preimage_quotientPointOfquotientTilePoint_eq_range]
   exact Set.finite_range _
@@ -377,11 +379,11 @@ variable (ιₜ) in
 /-- The minimum number of orbits of tiles in any `ιₜ → PlacedTile ps` that satisfies the property
 `p`. -/
 def isohedralNumber (p : CompSMulInvarFn (PlacedTile ps) Prop H) : Cardinal :=
-  ⨅ (t : {x : ιₜ → PlacedTile ps // p x}), DiscreteTiling.isohedralNumber G (t : ιₜ → PlacedTile ps)
+  ⨅ (t : {x : ιₜ → PlacedTile ps // p x}), Tiling.isohedralNumber G (t : ιₜ → PlacedTile ps)
 
 lemma isohedralNumber_eq_zero_iff {p : CompSMulInvarFn (PlacedTile ps) Prop H} :
     isohedralNumber ιₜ p = 0 ↔ IsEmpty ιₜ ∨ ∀ t : ιₜ → PlacedTile ps, ¬ p t := by
-  simp_rw [isohedralNumber, Cardinal.iInf_eq_zero_iff, DiscreteTiling.isohedralNumber_eq_zero_iff]
+  simp_rw [isohedralNumber, Cardinal.iInf_eq_zero_iff, Tiling.isohedralNumber_eq_zero_iff]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rcases h with h | ⟨⟨_, _⟩, hi⟩
     · exact Or.inr ((isEmpty_subtype _).1 h)
@@ -400,7 +402,7 @@ lemma le_isohedralNumber_iff {p : CompSMulInvarFn (PlacedTile ps) Prop H} {c : C
     (h : c ≠ 0) :
     c ≤ isohedralNumber ιₜ p ↔
       (∃ t : ιₜ → PlacedTile ps, p t) ∧
-        ∀ t : ιₜ → PlacedTile ps, p t → c ≤ DiscreteTiling.isohedralNumber G t := by
+        ∀ t : ιₜ → PlacedTile ps, p t → c ≤ Tiling.isohedralNumber G t := by
   rw [isohedralNumber]
   by_cases he : ∃ t : ιₜ → PlacedTile ps, p t
   · simp only [he, true_and]
@@ -422,24 +424,24 @@ lemma isohedralNumber_eq_one_iff {p : CompSMulInvarFn (PlacedTile ps) Prop H} :
   rw [isohedralNumber, iInf]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rcases Set.eq_empty_or_nonempty (Set.range fun (t : {x : ιₜ → PlacedTile ps // p x}) ↦
-      DiscreteTiling.isohedralNumber G (t : ιₜ → PlacedTile ps)) with he | hn
+      Tiling.isohedralNumber G (t : ιₜ → PlacedTile ps)) with he | hn
     · simp [he] at h
     · have h' := csInf_mem hn
       simp only [h, Set.mem_range, Subtype.exists,
-        DiscreteTiling.isohedralNumber_eq_one_iff] at h'
+        Tiling.isohedralNumber_eq_one_iff] at h'
       rcases h' with ⟨t, hp, hni, hm⟩
       exact ⟨hni, t, hp, hm⟩
   · rcases h with ⟨hn, t, hp, ht⟩
-    have hi := DiscreteTiling.isohedralNumber_eq_one_iff.2 ⟨hn, ht⟩
+    have hi := Tiling.isohedralNumber_eq_one_iff.2 ⟨hn, ht⟩
     refine IsLeast.csInf_eq ⟨?_, ?_⟩
-    · change DiscreteTiling.isohedralNumber G
+    · change Tiling.isohedralNumber G
         ((⟨t, hp⟩ : {x : ιₜ → PlacedTile ps // p x}) : ιₜ → PlacedTile ps) = 1 at hi
       rw [← hi]
       exact Set.mem_range_self _
     · intro c
       rw [Set.mem_range, Cardinal.one_le_iff_ne_zero]
       rintro ⟨t', rfl⟩
-      rwa [DiscreteTiling.isohedralNumber_ne_zero_iff]
+      rwa [Tiling.isohedralNumber_ne_zero_iff]
 
 variable (ιₜ) in
 /-- The minimum number of orbits of tiles in any `ιₜ → PlacedTile ps` that satisfies the property
@@ -455,4 +457,4 @@ lemma isohedralNumberNat_eq_one_iff {p : CompSMulInvarFn (PlacedTile ps) Prop H}
 
 end Protoset
 
-end DiscreteTiling
+end Tiling

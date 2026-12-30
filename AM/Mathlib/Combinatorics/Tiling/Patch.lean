@@ -34,7 +34,7 @@ here.
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace Tiling
 
 open Function IndexedFamily
 open scoped Cardinal Pointwise
@@ -198,11 +198,11 @@ lemma cardFibers_patch_union (t : ιₜ → PlacedTile ps) (s₁ s₂ : Set X) :
       rw [cardFibers_patch_apply_of_inter_nonempty t h₁₂]
       simp
 
-end DiscreteTiling
+end Tiling
 
 namespace IndexedFamily.VarCompSMulInvarFn
 
-open DiscreteTiling
+open Tiling
 open scoped Pointwise
 
 variable {G X Y ιₚ ιₜ ιₜ' α β γ : Type*} [Group G] [MulAction G X] [MulAction G Y]

@@ -44,7 +44,7 @@ many distinct tiles of a family contain any point of `s`.
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace Tiling
 
 open Function IndexedFamily
 open scoped Pointwise
@@ -484,4 +484,4 @@ variable (G X ps) in
     use x
     simp_all
 
-end DiscreteTiling
+end Tiling

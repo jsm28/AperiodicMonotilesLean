@@ -29,7 +29,7 @@ This file defines when tiles in a discrete context make a tiling of the whole sp
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace Tiling
 
 open Function IndexedFamily
 open scoped Pointwise
@@ -116,4 +116,4 @@ lemma IsTiling.finiteDistinctIntersections {t : ιₜ → PlacedTile ps}
     (h : IsTiling t) : FiniteDistinctIntersections t :=
   FiniteIntersections.finiteDistinctIntersections (IsTiling.finiteIntersections h)
 
-end DiscreteTiling
+end Tiling

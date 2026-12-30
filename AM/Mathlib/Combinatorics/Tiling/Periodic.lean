@@ -51,7 +51,7 @@ periodic.
 
 noncomputable section
 
-namespace DiscreteTiling
+namespace Tiling
 
 open Function IndexedFamily
 open scoped Cardinal Nat Pointwise
@@ -67,7 +67,7 @@ def StronglyPeriodic : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :
      refine fun {ιₜ ιₜ'} (f t) ↦ ?_
      simp only [eq_iff_iff]
      refine Equiv.finite_iff (Quotient.congrRight fun x y ↦ ?_)
-     simp [MulAction.orbitRel_apply, MulAction.mem_orbit_iff],
+     simp [MulAction.orbitRel_apply, MulAction.mem_orbit_iff, f.bijective],
    by
      refine fun {ιₜ g} (t _) ↦ ?_
      simp only [eq_iff_iff]
@@ -76,10 +76,10 @@ def StronglyPeriodic : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgroup G) :
        MulAction.toPerm_apply]
      refine ⟨fun ⟨a, ha⟩ ↦ ?_, fun ⟨a, ha⟩ ↦ ?_⟩
      · rcases ha with ⟨ha, rfl⟩
-       rw [mem_symmetryGroup_smul_iff'] at ha
+       rw [mem_symmetryGroup_smul_iff] at ha
        exact ⟨g⁻¹ * a * g, ha, by simp [mul_smul]⟩
      · rcases ha with ⟨ha, ha'⟩
-       rw [← mem_symmetryGroup_smul_iff g] at ha
+       rw [← conj_mem_symmetryGroup_smul_iff g] at ha
        simp only [Subgroup.mk_smul] at ha'
        exact ⟨g * a * g⁻¹, ha, by simp [mul_smul, ha']⟩⟩
 
@@ -195,9 +195,11 @@ def WeaklyPeriodic (n : ℕ) : CompSMulInvarFn (PlacedTile ps) Prop (⊤ : Subgr
      refine fun {ιₜ ιₜ'} (e t) ↦ ?_
      simp only [eq_iff_iff]
      refine ⟨fun ⟨f, hf⟩ ↦ ?_, fun ⟨f, hf⟩ ↦ ?_⟩
-     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e)).toMonoidHom.comp f, ?_⟩
+     · refine ⟨(MulEquiv.subgroupCongr
+         (symmetryGroup_comp_of_bijective G t e.bijective)).toMonoidHom.comp f, ?_⟩
        simpa [Injective] using hf
-     · refine ⟨(MulEquiv.subgroupCongr (symmetryGroup_comp G t e).symm).toMonoidHom.comp f,
+     · refine ⟨(MulEquiv.subgroupCongr
+         (symmetryGroup_comp_of_bijective G t e.bijective).symm).toMonoidHom.comp f,
                ?_⟩
        simpa [Injective] using hf,
    by
@@ -387,4 +389,4 @@ lemma weaklyAperiodic_iff_aleph0_le_isohedralNumber {p : CompSMulInvarFn (Placed
 
 end Protoset
 
-end DiscreteTiling
+end Tiling
